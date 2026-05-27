@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Trợ lý AI tối ưu công việc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#0EA5E9;--red-d:#0284C7;--red-l:#E0F2FE;--red-m:#BAE6FD;
+  --white:#fff;--bg:#F7F5F3;--bg2:#EEEAE6;
+  --bd:#E5E0DB;--bd2:#CEC8C2;
+  --txt:#1A1A1A;--txt2:#555;--txt3:#999;
+  --green:#1E7E4A;--gbg:#EBF7F1;--gbd:#A8D5BC;
+  --amber:#7A4F00;--abg:#FFF8E6;--abd:#F5C842;
+  --blue:#1E40AF;--bbg:#EFF6FF;--bbd:#93C5FD;
+  --r:14px;--rs:10px;--rx:7px;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);
+  --sh2:0 8px 32px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{font-family:'Be Vietnam Pro','Segoe UI',sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+
+/* HEADER */
+.hd{background:var(--red);padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hd-icon{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hd-icon svg{width:17px;height:17px}
+.hd-info{flex:1;min-width:0}
+.hd-title{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-sub{font-size:10px;color:rgba(255,255,255,.7);margin-top:1px;display:flex;align-items:center;gap:4px}
+.hd-step{flex-shrink:0;font-size:10px;font-weight:600;color:#fff;background:rgba(255,255,255,.2);border-radius:20px;padding:3px 9px}
+.prog-wrap{height:3px;background:rgba(0,0,0,.06)}
+.prog-bar{height:3px;background:var(--red);transition:width .4s cubic-bezier(.4,0,.2,1);width:5%}
+
+/* GOAL TABS */
+.goal-section{background:var(--white);border-bottom:1px solid var(--bd);padding:12px 16px 0}
+.sec-eye{font-size:10px;font-weight:700;color:var(--red);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.goal-rail{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.goal-rail::-webkit-scrollbar{display:none}
+.gtab{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 11px;border-radius:11px;border:1.5px solid var(--bd);background:var(--white);cursor:pointer;font-family:inherit;transition:all .15s;min-width:70px}
+.gtab-e{font-size:19px;line-height:1}
+.gtab-l{font-size:10.5px;font-weight:600;color:var(--txt3);text-align:center;line-height:1.2}
+.gtab.active{border-color:var(--red);background:var(--red-l)}
+.gtab.active .gtab-l{color:var(--red)}
+
+/* TVV SECTION */
+.tvv-section{background:var(--white);border-bottom:1px solid var(--bd)}
+.tvv-toggle{display:flex;align-items:center;gap:8px;padding:10px 16px;cursor:pointer;user-select:none}
+.tvv-toggle-dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.tvv-toggle-label{font-size:12px;font-weight:600;color:var(--txt2);flex:1}
+.tvv-toggle-hint{font-size:10px;color:var(--txt3)}
+.tvv-toggle-arrow{font-size:11px;color:var(--txt3);transition:transform .2s}
+.tvv-toggle-arrow.open{transform:rotate(180deg)}
+.tvv-body{display:none;padding:0 16px 12px}
+.tvv-body.open{display:block}
+.tvv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tvv-note{font-size:10.5px;color:var(--txt3);margin-top:6px;padding:6px 10px;background:var(--bg);border-radius:6px;line-height:1.5}
+
+/* SCROLL BODY */
+.scroll-body{padding:12px 16px 130px}
+@media(min-width:768px){
+  .scroll-body{max-width:720px;margin:0 auto;padding:16px 24px 130px}
+  .goal-section,.tvv-section{padding-left:calc((100% - 720px)/2 + 24px);padding-right:calc((100% - 720px)/2 + 24px)}
+  .gen-bar{max-width:720px;left:50%;transform:translateX(-50%);border-radius:14px 14px 0 0}
+}
+
+/* FIELD CARDS */
+.fc{background:var(--white);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:9px;box-shadow:var(--sh)}
+.fc-hd{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.fc-num{width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fc-title{font-size:13px;font-weight:700;color:var(--txt);flex:1;line-height:1.3}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;background:var(--red-l);color:var(--red);white-space:nowrap}
+.tag.opt{background:var(--bg);color:var(--txt3);font-weight:500}
+.tag.noted{background:var(--bbg);color:var(--blue)}
+
+/* INPUTS */
+input,select,textarea{width:100%;border:1.5px solid var(--bd);border-radius:var(--rs);padding:11px 13px;font-size:14px;font-weight:500;color:var(--txt);font-family:'Be Vietnam Pro','Segoe UI',sans-serif;background:#FAFAFA;outline:none;resize:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,background .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--red);background:var(--white)}
+input::placeholder,textarea::placeholder{color:var(--txt3);font-weight:400}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23aaa' d='M5 6L0 0h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px;cursor:pointer}
+input+input,input+select,select+select{margin-top:7px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{font-size:12px;font-weight:500;padding:6px 12px;border-radius:20px;border:1.5px solid var(--bd);cursor:pointer;color:var(--txt2);background:var(--white);transition:all .12s;user-select:none;line-height:1}
+.chip.on{background:var(--red-l);border-color:var(--red);color:var(--red);font-weight:700}
+.topic-chip{font-size:11.5px;font-weight:500;padding:5px 11px;border-radius:20px;border:1.5px solid var(--bd);cursor:pointer;color:var(--txt2);background:var(--white);transition:all .12s;display:inline-block;margin:3px 3px 0 0}
+.topic-chip:active,.topic-chip:hover{background:var(--red-l);border-color:var(--red);color:var(--red)}
+
+/* LAYOUT CARDS */
+.lay-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}
+.lcard{border:1.5px solid var(--bd);border-radius:var(--rs);padding:10px 7px;cursor:pointer;text-align:center;transition:all .15s;background:var(--white);display:flex;flex-direction:column;align-items:center;gap:3px}
+.lcard-e{font-size:20px;line-height:1}
+.lcard-n{font-size:11px;font-weight:700;color:var(--txt2);line-height:1.2}
+.lcard-h{font-size:9.5px;color:var(--txt3)}
+.lcard.on{border-color:var(--red);background:var(--red-l)}
+.lcard.on .lcard-n{color:var(--red)}
+
+/* COUNT INPUT */
+.count-wrap{display:flex;align-items:center;gap:11px;margin-top:9px;margin-bottom:8px}
+.count-input{width:80px;font-size:22px;font-weight:700;text-align:center;color:var(--red);padding:9px 6px;border-radius:var(--rs)}
+.count-info{font-size:12px;color:var(--txt2);line-height:1.55}
+.count-info small{font-size:10.5px;color:var(--txt3)}
+
+/* BRAND NOTE */
+.brand-note{display:flex;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--rs);padding:9px 12px;margin-top:9px}
+.b-swatches{display:flex;gap:4px;flex-shrink:0}
+.b-sw{width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(0,0,0,.1)}
+.brand-note-text{font-size:11px;color:var(--txt2);line-height:1.4;flex:1}
+.brand-note-text strong{font-weight:700;color:var(--txt)}
+
+/* INFO BOXES */
+.ibox{border-radius:var(--rx);padding:10px 12px;font-size:11.5px;line-height:1.65;margin-top:9px}
+.ibox-amber{background:var(--abg);border-left:3px solid var(--abd);color:var(--amber)}
+.ibox-amber strong{font-weight:700;color:#5c3900}
+.ibox-green{background:var(--gbg);border-left:3px solid var(--gbd);color:var(--green)}
+.ibox-green strong{font-weight:700}
+.ibox-blue{background:var(--bbg);border-left:3px solid var(--bbd);color:var(--blue)}
+.ibox-blue strong{font-weight:700}
+.ibox-red{background:var(--red-l);border-left:3px solid var(--red);color:#0C4A6E}
+.ibox-red strong{font-weight:700;color:var(--red)}
+
+/* BMH STEPS */
+.bmh-step-card{border-radius:var(--r);overflow:hidden;margin-bottom:10px;border:1px solid var(--bd);box-shadow:var(--sh)}
+.bmh-step-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.bmh-step-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.bmh-step-info{flex:1}
+.bmh-step-title{font-size:13px;font-weight:700;color:var(--txt)}
+.bmh-step-sub{font-size:11px;color:var(--txt3);margin-top:1px}
+.bmh-step-badge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;flex-shrink:0}
+.bmh-step-body{padding:0 14px 14px;border-top:1px solid var(--bd)}
+.step-guide{padding:10px 12px;border-radius:var(--rx);margin-bottom:10px;font-size:11.5px;line-height:1.65}
+.step-guide ol,.step-guide ul{padding-left:16px}
+.step-guide li{margin-bottom:3px}
+
+/* GEN BAR */
+.gen-bar{position:fixed;bottom:0;left:0;right:0;padding:10px 16px 18px;background:var(--white);border-top:1px solid var(--bd);z-index:200;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+.gen-bar-inner{max-width:720px;margin:0 auto}
+.gen-btn{width:100%;background:var(--red);color:#fff;border:none;border-radius:var(--r);padding:15px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s}
+.gen-btn:active{background:var(--red-d);transform:scale(.98)}
+.gen-btn.off{background:var(--bd);color:var(--txt3);cursor:not-allowed;transform:none}
+.gen-bar-copy{width:100%;background:var(--white);color:var(--red);border:1.5px solid var(--red);border-radius:var(--r);padding:11px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:7px;transition:all .15s;display:none}
+.gen-bar-copy.show{display:block}
+.gen-bar-copy:active{background:var(--red-l)}
+.copyright{text-align:center;font-size:9.5px;color:var(--txt3);margin-top:5px;letter-spacing:.03em}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;align-items:flex-end}
+.overlay.open{display:flex}
+.sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-height:88vh;display:flex;flex-direction:column;animation:sup .28s cubic-bezier(.32,0,.15,1)}
+@keyframes sup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{display:flex;justify-content:center;padding:9px 0 5px}
+.sheet-handle span{width:38px;height:4px;background:var(--bd2);border-radius:4px;display:block}
+.sheet-top{padding:0 18px 12px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--bd)}
+.sheet-label{font-size:11px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.08em}
+.sheet-sub{font-size:11.5px;color:var(--txt2);margin-top:3px;line-height:1.4}
+.sheet-close{width:30px;height:30px;border-radius:50%;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--txt2);flex-shrink:0;margin-top:2px}
+.sheet-body{padding:14px 18px;overflow-y:auto;flex:1}
+.prompt-box{font-size:12px;line-height:1.9;font-family:'Courier New',monospace;color:var(--txt2);background:var(--bg);border-radius:var(--rs);padding:13px;border:1px solid var(--bd);white-space:pre-wrap;word-break:break-word}
+.sheet-foot{padding:10px 18px 20px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:7px}
+.copy-btn{width:100%;background:var(--red);color:#fff;border:none;border-radius:var(--rs);padding:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.copy-btn:active{background:var(--red-d)}
+.copy-btn.ok{background:var(--green)}
+.sheet-note{font-size:11px;color:var(--txt3);text-align:center;line-height:1.4}
+
+/* BMH modal has 2 sections */
+.bmh-modal-step{margin-bottom:16px}
+.bmh-modal-step-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+.bmh-modal-step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.bmh-modal-step-title{font-size:12px;font-weight:700;color:var(--txt)}
+.bmh-copy-btn{width:100%;border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:7px}
+.bmh-copy-btn.s1{background:var(--bbg);color:var(--blue);border:1.5px solid var(--bbd)}
+.bmh-copy-btn.s2{background:var(--red);color:#fff}
+.bmh-copy-btn.ok{background:var(--green);color:#fff;border-color:var(--green)}
+
+@media(min-width:768px){
+  .overlay{align-items:center}
+  .sheet{max-width:600px;margin:auto;border-radius:18px;max-height:85vh}
+  .overlay.open{display:flex;justify-content:center}
+  .two-col{grid-template-columns:1fr 1fr}
+  .scroll-body{max-width:720px;margin:0 auto;padding:16px 24px 130px}
+  .goal-section .sec-eye,
+  .goal-section .goal-rail,
+  .tvv-section .tvv-toggle,
+  .tvv-section .tvv-body{max-width:720px;margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px}
+  .gen-bar{
+    left:50%;
+    right:auto;
+    transform:translateX(-50%);
+    width:720px;
+    border-radius:14px 14px 0 0;
+    padding:10px 24px 18px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="hd-icon">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z" fill="rgba(255,255,255,.25)" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="hd-info">
+    <div class="hd-title">Trợ lý AI tối ưu công việc</div>
+    <div class="hd-sub"><span>Tạo Prompt AI chuyên nghiệp · SMOM</span></div>
+  </div>
+  <div class="hd-step" id="stepLabel">1/3</div>
+</div>
+<div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+
+<!-- GOAL TABS -->
+<div class="goal-section">
+  <div class="sec-eye">Chọn mục tiêu</div>
+  <div class="goal-rail">
+    <button class="gtab active" id="gt0" onclick="setGoal(0,this)"><span class="gtab-e">📋</span><span class="gtab-l">Quyền lợi<br>sản phẩm</span></button>
+    <button class="gtab" id="gt1" onclick="setGoal(1,this)"><span class="gtab-e">💡</span><span class="gtab-l">Chia sẻ<br>bí quyết</span></button>
+    <button class="gtab" id="gt2" onclick="setGoal(2,this)"><span class="gtab-e">💛</span><span class="gtab-l">Câu<br>chuyện</span></button>
+    <button class="gtab" id="gt3" onclick="setGoal(3,this)"><span class="gtab-e">🙋</span><span class="gtab-l">Giới thiệu<br>bản thân</span></button>
+    <button class="gtab" id="gt4" onclick="setGoal(4,this)"><span class="gtab-e">📊</span><span class="gtab-l">Tóm tắt<br>BMH</span></button>
+    <button class="gtab" id="gt5" onclick="setGoal(5,this)"><span class="gtab-e">🪪</span><span class="gtab-l">Ecard<br>Sự kiện</span></button>
+    <button class="gtab" id="gt6" onclick="setGoal(6,this)"><span class="gtab-e">🎤</span><span class="gtab-l">MC<br>Script</span></button>
+  </div>
+</div>
+
+<!-- TVV INFO (persistent) -->
+<div class="tvv-section">
+  <div class="tvv-toggle" onclick="toggleTVV()">
+    <div class="tvv-toggle-dot"></div>
+    <div class="tvv-toggle-label">Thông tin người phụ trách</div>
+    <div class="tvv-toggle-hint">Hiển thị góc dưới phải trên ảnh</div>
+    <div class="tvv-toggle-arrow" id="tvvArrow">▼</div>
+  </div>
+  <div class="tvv-body" id="tvvBody">
+    <div class="tvv-grid">
+      <input type="text" id="tvv_name" placeholder="Họ và tên" oninput="render()">
+      <input type="text" id="tvv_phone" placeholder="Số điện thoại / Zalo" oninput="render()">
+    </div>
+    <input type="email" id="tvv_email" placeholder="Email (tuỳ chọn)" oninput="render()" style="margin-top:8px">
+    <div class="tvv-note">💡 Tên + SĐT + Email sẽ tự động xuất hiện ở <strong>góc dưới bên phải</strong> mọi ảnh được tạo ra.</div>
+  </div>
+</div>
+
+<!-- FIELDS -->
+<div class="scroll-body"><div id="fieldsArea"></div></div>
+
+<!-- GEN BAR -->
+<div class="gen-bar" id="genBar">
+  <div class="gen-bar-inner">
+    <button class="gen-btn off" id="genBtn" onclick="openModal()">Tạo Prompt ảnh AI →</button>
+    <button class="gen-copy-s1 gen-bar-copy" id="genBtnS1" onclick="openBMH()">📊 Mở hướng dẫn Tóm tắt BMH →</button>
+    <div class="copyright">© ATD · Trợ lý AI tối ưu công việc · SMOM</div>
+  </div>
+</div>
+
+<!-- MODAL (non-BMH) -->
+<div class="overlay" id="overlay" onclick="closeOut(event)">
+  <div class="sheet">
+    <div class="sheet-handle"><span></span></div>
+    <div class="sheet-top">
+      <div><div class="sheet-label" id="sheetLabel">Prompt tạo ảnh</div><div class="sheet-sub" id="sheetSub">Dán vào ChatGPT (GPT-4o) để tạo ảnh</div></div>
+      <button class="sheet-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div id="photoHint" style="display:none">
+        <div class="ibox-green" style="border-radius:8px;padding:11px 13px;margin-bottom:11px">
+          <strong>📸 Thêm ảnh của bạn vào thiết kế:</strong><br>
+          1. Copy prompt → Mở ChatGPT → Dán vào → Nhấn Enter<br>
+          2. Nhấn biểu tượng 📎 → Upload <strong>ảnh chân dung của bạn</strong><br>
+          3. Gửi thêm: <em>"Dùng khuôn mặt người trong ảnh này, đặt vào vùng chân dung trong thiết kế"</em>
+        </div>
+      </div>
+      <div id="seqHint" style="display:none">
+        <div class="ibox-amber" style="border-radius:8px;padding:11px 13px;margin-bottom:11px">
+          <strong>💡 Cách dùng ảnh cuộn:</strong> Dán prompt → ChatGPT tạo <strong>Ảnh 1</strong> trước → tải về → gõ <strong>"Tiếp theo"</strong> → tạo Ảnh 2. Lặp lại đến hết.
+        </div>
+      </div>
+      <div class="prompt-box" id="promptBox"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">📋  Copy Prompt</button>
+      <div class="sheet-note">Dán vào ChatGPT (GPT-4o có DALL-E) hoặc Gemini Advanced</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BMH (2 bước) -->
+<div class="overlay" id="overlayBMH" onclick="closeBMHOut(event)">
+  <div class="sheet">
+    <div class="sheet-handle"><span></span></div>
+    <div class="sheet-top">
+      <div><div class="sheet-label" style="color:#1E40AF">Tóm tắt Bảng Minh Họa (BMH)</div><div class="sheet-sub">Thực hiện tuần tự 2 bước – kiểm tra dữ liệu trước khi tạo ảnh</div></div>
+      <button class="sheet-close" onclick="closeBMH()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <!-- BƯỚC 1 -->
+      <div class="bmh-modal-step">
+        <div class="bmh-modal-step-hd">
+          <div class="bmh-modal-step-num" style="background:#1E40AF">1</div>
+          <div class="bmh-modal-step-title">Bước 1 · Đọc & xác nhận dữ liệu từ BMH</div>
+        </div>
+        <div class="ibox-blue" style="border-radius:7px;padding:10px 12px;margin-bottom:8px">
+          <strong>Cách thực hiện:</strong><br>
+          1. Copy prompt bên dưới → Mở ChatGPT (GPT-4o)<br>
+          2. Dán prompt vào chat → Nhấn 📎 → <strong>Upload Bảng Minh Họa</strong><br>
+          3. Gửi → ChatGPT trả về bảng tóm tắt dữ liệu<br>
+          4. <strong>Đọc kỹ và xác nhận thông tin đúng</strong> trước khi sang Bước 2
+        </div>
+        <div class="prompt-box" id="bmhPrompt1" style="font-size:11px;max-height:220px;overflow-y:auto"></div>
+        <button class="bmh-copy-btn s1" id="bmhCopy1" onclick="copyBMH(1)">📋 Copy Prompt Bước 1</button>
+      </div>
+      <!-- BƯỚC 2 -->
+      <div class="bmh-modal-step">
+        <div class="bmh-modal-step-hd">
+          <div class="bmh-modal-step-num" style="background:#C5281C">2</div>
+          <div class="bmh-modal-step-title">Bước 2 · Tạo ảnh từ dữ liệu đã xác nhận</div>
+        </div>
+        <div class="ibox-red" style="border-radius:7px;padding:10px 12px;margin-bottom:8px">
+          <strong>⚠️ Quan trọng:</strong> Thực hiện Bước 2 trong <strong>cùng cuộc hội thoại</strong> với Bước 1 để ChatGPT dùng đúng dữ liệu đã đọc. <strong>Không mở chat mới.</strong>
+        </div>
+        <div class="ibox-amber" style="border-radius:7px;padding:10px 12px;margin-bottom:8px">
+          <strong>Cách thực hiện:</strong><br>
+          1. Xác nhận dữ liệu Bước 1 đã đúng<br>
+          2. Copy prompt bên dưới → Dán vào <strong>cùng chat ChatGPT</strong> → Gửi<br>
+          3. ChatGPT tạo ảnh dựa trên dữ liệu BMH đã đọc
+        </div>
+        <div class="prompt-box" id="bmhPrompt2" style="font-size:11px;max-height:180px;overflow-y:auto"></div>
+        <button class="bmh-copy-btn s2" id="bmhCopy2" onclick="copyBMH(2)">📋 Copy Prompt Bước 2</button>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <div class="sheet-note">Luôn thực hiện Bước 1 trước · Bước 2 trong cùng cuộc hội thoại · Không đổi chat giữa chừng</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var G=0, chips=[], layout='grid', imgCount=4;
+
+// ── BRAND BLOCK ──
+function getBRAND(){
+  var name=vt('tvv_name'), phone=vt('tvv_phone'), email=vt('tvv_email');
+  var tvv='';
+  if(name||phone){
+    tvv='\n- Góc dưới phải ảnh: Thông tin người phụ trách';
+    if(name) tvv+='\n  Tên: '+name;
+    if(phone) tvv+='\n  SĐT/Zalo: '+phone;
+    if(email) tvv+='\n  Email: '+email;
+  }
+  return [
+    'BỘ NHẬN DIỆN THƯƠNG HIỆU GENERALI (BẮT BUỘC — không được thay đổi):',
+    '- Màu chủ đạo: Đỏ Generali #C5281C — xuất hiện nổi bật, tối thiểu 30% diện tích ảnh',
+    '- Màu bổ trợ 1: Trắng #FFFFFF — dùng làm nền hoặc chữ trên nền đỏ',
+    '- Màu bổ trợ 2: Xám nhạt #F5F5F5 (nền phụ) · Xám đậm #555555 (chữ phụ) · Đen #1A1A1A (chữ chính)',
+    '- Tỉ lệ màu: 30% đỏ / 50% trắng / 20% xám. TỐI ĐA 3 màu — không dùng màu ngoài bảng này.',
+    '- LOGO GENERALI (cực kỳ quan trọng — làm đúng theo mô tả này):',
+    '  + Hình con sư tử có cánh đang đứng, nhìn sang trái, phong cách cổ điển châu Âu — màu đỏ #C5281C',
+    '  + Phía dưới hình sư tử là chữ "GENERALI" viết hoa, font serif cổ điển, màu đỏ #C5281C',
+    '  + Logo đặt trên nền trắng hoặc nền sáng để nổi rõ — KHÔNG đặt logo trên nền đỏ',
+    '  + Vị trí: góc trên trái của ảnh — chỉ xuất hiện 1 lần duy nhất',
+    '  + Kích thước: nhỏ vừa phải, không chiếm quá 15% chiều rộng ảnh',
+    '  + KHÔNG thay đổi màu logo, KHÔNG thêm viền, KHÔNG biến thể khác'+tvv,
+    '- Kiểu chữ: Tiêu đề đậm nổi bật màu trắng trên nền đỏ hoặc màu đỏ trên nền trắng; nội dung mảnh dễ đọc màu tối',
+    '- Tinh thần thương hiệu: Đáng tin cậy · Ấm áp · Chuyên nghiệp · Tagline: "Generali – Bạn đồng hành trọn đời"',
+  ].join('\n');
+}
+
+var LAYOUTS={
+  grid:{vi:'BỐ CỤC DẠNG LƯỚI: Chia thiết kế thành các vùng rõ ràng và đều nhau. Mỗi vùng chứa một loại thông tin duy nhất. Dùng đường kẻ hoặc khoảng trắng để phân tách vùng.'},
+  flow:{vi:'BỐ CỤC PHÂN CẤP: Tiêu đề lớn nhất đặt ở 1/3 phía trên. Hình ảnh hoặc icon cảm xúc ở giữa. Các điểm chính bên dưới theo thứ tự quan trọng. Nút kêu gọi hành động ở cuối.'},
+  align:{vi:'BỐ CỤC CĂN CHỈNH TỐI GIẢN: Tất cả yếu tố căn lề trái hoặc giữa nhất quán. Nhiều khoảng trắng xung quanh nội dung. Sạch sẽ, không rối. Không yếu tố nào lơ lửng.'}
+};
+
+function vt(id){var e=document.getElementById(id);return e?(e.value||'').trim():'';}
+function v(id){return vt(id);}
+
+// ── BENEFIT SETS ──
+var BEN={
+  'VITA – Ngày Mai Vững Chắc':['Bảo vệ tài chính gia đình','Tích lũy linh hoạt','Hỗ trợ khi tai nạn','Quyền lợi tử vong'],
+  'VITA – Sức Khỏe Vàng 2025':['Chi trả nội trú','Chi trả ngoại trú','Bảo lãnh viện phí','Bảo hiểm thai sản'],
+  'VITA – Sức Khỏe Kim Cương 2025':['Điều trị toàn cầu kể cả Mỹ','Hạn mức 10 tỷ/năm','Dịch vụ y tế cao cấp','Bảo lãnh tại 260+ bệnh viện'],
+  'VITA – Vững Bước Đồng Hành':['Bảo vệ tai nạn 24/7','Hỗ trợ thương tật vĩnh viễn','Quyền lợi tử vong do tai nạn','Phí thấp, bảo vệ cao'],
+  'Bảo hiểm Sức Khỏe Cá Nhân 2025':['Chi trả theo chi phí thực tế','Hạn mức đến 10 tỷ/năm','460+ bệnh viện bảo lãnh','Nha khoa, thai sản'],
+  'VITA – Đầu Tư Thịnh Vượng':['Đầu tư linh hoạt','Quỹ Dragon Capital & VinaCapital','Bảo vệ người trụ cột','Tích lũy và truyền di sản']
+};
+
+// ── SHARED COUNT BLOCK ──
+function countBlock(id, def, note){
+  return '<div class="count-wrap"><input class="count-input" type="number" id="'+id+'" min="2" max="20" value="'+def+'" oninput="onCountInput(\''+id+'\')">'
+    +'<div class="count-info">ảnh<br><small>'+note+'</small></div></div>';
+}
+
+// ── SHARED LAYOUT BLOCK ──
+function layBlock(id, def){
+  var opts=['grid','flow','align'];
+  var labels=[['⊞','Dạng lưới','Ô rõ ràng'],['↕','Phân cấp','To → nhỏ'],['⊟','Căn chỉnh','Tối giản']];
+  return '<div class="lay-grid" id="'+id+'">'+opts.map(function(o,i){
+    return '<div class="lcard'+(o===def?' on':'')+'" onclick="setLay(\''+o+'\',this,\''+id+'\')">'
+      +'<span class="lcard-e">'+labels[i][0]+'</span>'
+      +'<span class="lcard-n">'+labels[i][1]+'</span>'
+      +'<span class="lcard-h">'+labels[i][2]+'</span></div>';
+  }).join('')+'</div>'
+  +'<div class="brand-note"><div class="b-swatches"><div class="b-sw" style="background:#C5281C"></div><div class="b-sw" style="background:#fff;border-color:#ddd"></div><div class="b-sw" style="background:#F5F5F5"></div></div>'
+  +'<div class="brand-note-text"><strong>Màu Đỏ Generali #C5281C</strong> · Logo sư tử có cánh · Tự động áp dụng trong mọi Prompt</div></div>';
+}
+
+// ── GOALS ──
+var GOALS=[
+// ── GOAL 0: Quyền lợi sản phẩm ──
+{
+  id:0,
+  fields:function(){return`
+<div class="fc"><div class="fc-hd"><div class="fc-num">1</div><div class="fc-title">Chọn sản phẩm</div><span class="tag">Bắt buộc</span></div>
+  <select id="f_prod" onchange="onProd()">
+    <option value="">— Chọn sản phẩm —</option>
+    <optgroup label="Ra mắt 2025">
+      <option>VITA – Ngày Mai Vững Chắc</option>
+      <option>VITA – Sức Khỏe Vàng 2025</option>
+      <option>VITA – Sức Khỏe Kim Cương 2025</option>
+      <option>VITA – Vững Bước Đồng Hành</option>
+      <option>Bảo hiểm Sức Khỏe Cá Nhân 2025</option>
+    </optgroup>
+    <optgroup label="Ra mắt 2026"><option>VITA – Đầu Tư Thịnh Vượng</option></optgroup>
+  </select>
+</div>
+<div class="fc" id="blk_ben" style="display:none"><div class="fc-hd"><div class="fc-num">2</div><div class="fc-title">Quyền lợi nổi bật</div><span class="tag opt">Chọn hoặc gõ</span></div>
+  <div class="chips" id="ben_chips"></div>
+  <input type="text" id="f_ben_extra" placeholder="Thêm quyền lợi khác..." oninput="render()" style="margin-top:9px">
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num" id="n_aud0">3</div><div class="fc-title">Đối tượng khách hàng</div></div>
+  <select id="f_aud" onchange="render()">
+    <option value="gia đình trẻ 28–40 tuổi có con nhỏ">Gia đình trẻ 28–40 tuổi, có con</option>
+    <option value="người trụ cột gia đình 35–50 tuổi">Người trụ cột gia đình 35–50 tuổi</option>
+    <option value="người trẻ 22–30 tuổi mới đi làm">Người trẻ 22–30 tuổi, mới đi làm</option>
+    <option value="khách hàng ưu tiên 40–55 tuổi có tài sản">Khách hàng ưu tiên 40–55 tuổi</option>
+  </select>
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num" id="n_des0">4</div><div class="fc-title">Loại ấn phẩm</div></div>
+  <div class="two-col">
+    <select id="f_des0" onchange="onDes('f_des0','blk_cnt0')">
+      <option value="infographic dọc 4:5 (1080x1350px)">Infographic dọc 4:5</option>
+      <option value="ảnh cuộn 1:1 (1080x1080px)">Ảnh cuộn 1:1</option>
+      <option value="poster dọc 9:16 (1080x1920px)">Poster dọc 9:16</option>
+      <option value="infographic ngang 16:9 (1920x1080px)">Infographic ngang 16:9</option>
+    </select>
+    <select id="f_tone0" onchange="render()">
+      <option value="ấm áp, gần gũi, đáng tin">Ấm áp, đáng tin</option>
+      <option value="chuyên nghiệp, tối giản">Chuyên nghiệp</option>
+      <option value="truyền cảm hứng, tích cực">Truyền cảm hứng</option>
+      <option value="sang trọng, cao cấp">Sang trọng</option>
+    </select>
+  </div>
+</div>
+<div id="blk_cnt0" style="display:none"><div class="fc"><div class="fc-hd"><div class="fc-num">5</div><div class="fc-title">Muốn tạo bao nhiêu ảnh?</div><span class="tag">Ảnh cuộn</span></div>
+  ${countBlock('f_cnt0',4,'Gợi ý: 3–8 ảnh')}
+  <div class="ibox-amber">
+    <strong>Mỗi ảnh chỉ chứa 1 ý duy nhất</strong> để thiết kế gọn đẹp nhất.<br>
+    ChatGPT tạo Ảnh 1 trước → tải về → gõ <strong>"Tiếp theo"</strong> → Ảnh 2...
+  </div>
+</div></div>
+<div class="fc"><div class="fc-hd"><div class="fc-num" id="n_lay0">6</div><div class="fc-title">Kiểu bố cục</div><span class="tag">Chọn 1</span></div>
+  ${layBlock('lay0','grid')}
+</div>`;},
+  buildPrompt:function(){
+    var prod=v('f_prod'),extra=v('f_ben_extra'),aud=v('f_aud'),des=v('f_des0'),tone=v('f_tone0');
+    if(!prod)return'';
+    var sel=chips.join(', '),ben=extra?(sel?sel+', '+extra:extra):sel;
+    var n=parseInt(v('f_cnt0'))||4;
+    var isCar=des.indexOf('cuộn')>-1||des.indexOf('1:1')>-1;
+    var L=[];
+    L.push('Bạn là chuyên gia thiết kế ảnh truyền thông chuyên nghiệp cho Generali Việt Nam.\n');
+    if(isCar){
+      L.push('Hãy tạo bộ ảnh gồm '+n+' ảnh vuông (tỉ lệ 1:1, kích thước 1080x1080px) để giới thiệu sản phẩm '+prod+'.');
+      L.push('QUAN TRỌNG: Chỉ tạo Ảnh 1/'+n+' trước. Sau khi tôi xác nhận, tôi sẽ gõ "Tiếp theo" để tạo các ảnh tiếp theo.');
+      L.push('Tất cả '+n+' ảnh phải nhất quán về màu sắc, bố cục và thương hiệu — tạo thành bộ ảnh đồng nhất.\n');
+    } else {
+      L.push('Hãy tạo một ảnh truyền thông ('+des+') để giới thiệu sản phẩm '+prod+' của Generali Việt Nam.\n');
+    }
+    L.push('=== NỘI DUNG ===');
+    L.push('Sản phẩm: '+prod+' (Generali Việt Nam)');
+    if(ben) L.push('Quyền lợi nổi bật: '+ben);
+    L.push('Đối tượng: '+aud);
+    L.push('Phong cách: '+tone);
+    L.push('Hãy tự sáng tạo tiêu đề thu hút, nội dung ngắn gọn và lời kêu gọi hành động phù hợp.');
+    L.push('Tham khảo thông tin sản phẩm chính xác tại: https://generali.vn/san-pham — dùng đúng tên, quyền lợi và thông điệp của sản phẩm.');
+    if(isCar){
+      L.push('\n=== CẤU TRÚC BỘ ẢNH ===');
+      L.push('Ảnh 1/'+n+': TRANG BÌA — 1 tiêu đề lớn gây chú ý + tên sản phẩm + hình ảnh mạnh. Chỉ 1 ý duy nhất.');
+      for(var i=2;i<=n;i++){
+        if(i<n) L.push('Ảnh '+i+'/'+n+': QUYỀN LỢI '+(i-1)+' — Chỉ 1 quyền lợi + icon minh họa + mô tả tối đa 10 chữ.');
+        else L.push('Ảnh '+n+'/'+n+': KÊU GỌI HÀNH ĐỘNG — 1 câu CTA + thông tin liên hệ người phụ trách.');
+      }
+      L.push('Lưu ý: Mỗi ảnh 1 ý duy nhất, thiết kế tối giản và đẹp nhất.');
+    }
+    L.push('\n=== '+LAYOUTS[layout].vi+' ===');
+    L.push('\n=== '+getBRAND()+' ===');
+    L.push('\n=== THÔNG SỐ KỸ THUẬT ===');
+    if(isCar){ L.push('- Kích thước: 1080x1080px (1:1) — Đây là Ảnh 1/'+n); }
+    else { L.push('- Kích thước: '+des); }
+    L.push('- Ngôn ngữ trên ảnh: Tiếng Việt');
+    L.push('- Tiêu đề: tối đa 8 chữ, in đậm màu trắng trên nền đỏ');
+    L.push('- Nội dung: tối đa 15 chữ, màu tối trên nền trắng');
+    L.push('- Hình ảnh: người Việt Nam, cảnh ấm áp, chân thực');
+    L.push('- KHÔNG tạo nhiều panel trong 1 ảnh. Đây là MỘT ảnh đơn.');
+    L.push(isCar?'\nTạo Ảnh 1/'+n+' ngay bây giờ.':'\nTạo ảnh ngay.');
+    return L.join('\n');
+  }
+},
+// ── GOAL 1: Chia sẻ bí quyết ──
+{
+  id:1,
+  fields:function(){return`
+<div class="fc"><div class="fc-hd"><div class="fc-num">1</div><div class="fc-title">Chủ đề tài chính</div><span class="tag">Bắt buộc</span></div>
+  <input type="text" id="f_topic" placeholder="VD: 3 sai lầm khi mua bảo hiểm..." oninput="render()">
+  <div class="chips" style="margin-top:9px">
+    <span class="topic-chip" onclick="qt('f_topic',this)">3 thói quen tài chính thông minh</span>
+    <span class="topic-chip" onclick="qt('f_topic',this)">Vì sao tiết kiệm mãi không đủ?</span>
+    <span class="topic-chip" onclick="qt('f_topic',this)">5 câu hỏi trước khi mua bảo hiểm</span>
+    <span class="topic-chip" onclick="qt('f_topic',this)">Kế hoạch tài chính tuổi 30</span>
+    <span class="topic-chip" onclick="qt('f_topic',this)">Sai lầm khi không có bảo hiểm sức khỏe</span>
+  </div>
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">2</div><div class="fc-title">Đối tượng</div></div>
+  <select id="f_aud1" onchange="render()">
+    <option value="người trẻ Việt Nam 22–35 tuổi mới đi làm">Người trẻ 22–35 tuổi</option>
+    <option value="gia đình trẻ Việt Nam có con nhỏ">Gia đình trẻ có con nhỏ</option>
+    <option value="người trung niên Việt Nam 35–50 tuổi">Người trung niên 35–50 tuổi</option>
+  </select>
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">3</div><div class="fc-title">Loại ấn phẩm</div></div>
+  <div class="two-col">
+    <select id="f_des1" onchange="onDes('f_des1','blk_cnt1')">
+      <option value="ảnh cuộn 1:1 (1080x1080px)">Ảnh cuộn 1:1</option>
+      <option value="infographic dọc 4:5 (1080x1350px)">Infographic dọc 4:5</option>
+      <option value="poster dọc 9:16 (1080x1920px)">Poster dọc 9:16</option>
+      <option value="infographic ngang 16:9 (1920x1080px)">Infographic ngang 16:9</option>
+    </select>
+    <select id="f_vis1" onchange="render()">
+      <option value="flat design + icon minh họa">Flat design + icon</option>
+      <option value="ảnh thực tế + chữ overlay">Ảnh thực + chữ</option>
+      <option value="infographic số liệu">Infographic số liệu</option>
+    </select>
+  </div>
+</div>
+<div id="blk_cnt1"><div class="fc"><div class="fc-hd"><div class="fc-num">4</div><div class="fc-title">Muốn tạo bao nhiêu ảnh?</div><span class="tag">Ảnh cuộn</span></div>
+  ${countBlock('f_cnt1',4,'Gợi ý: 3–8 ảnh')}
+  <div class="ibox-amber">
+    <strong>Mỗi ảnh chỉ 1 ý duy nhất</strong> — thiết kế gọn, người xem dễ nhớ.<br>
+    ChatGPT tạo Ảnh 1 → tải về → gõ <strong>"Tiếp theo"</strong> → Ảnh 2...
+  </div>
+</div></div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">5</div><div class="fc-title">Kiểu bố cục</div><span class="tag">Chọn 1</span></div>
+  ${layBlock('lay1','flow')}
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">6</div><div class="fc-title">Yêu cầu thêm</div><span class="tag opt">Tuỳ chọn</span></div>
+  <div class="chips">
+    <span class="chip" onclick="tog(this,'Có số liệu hoặc thống kê cụ thể')">Có số liệu</span>
+    <span class="chip" onclick="tog(this,'Giọng văn thân thiện như bạn bè')">Giọng bạn bè</span>
+    <span class="chip" onclick="tog(this,'Không đề cập đến bảo hiểm trực tiếp')">Không nhắc BH</span>
+    <span class="chip" onclick="tog(this,'Kết bằng câu hỏi tương tác')">Câu hỏi tương tác</span>
+    <span class="chip" onclick="tog(this,'Thực tế và cụ thể, không sáo rỗng')">Thực tế, cụ thể</span>
+  </div>
+</div>`;},
+  buildPrompt:function(){
+    var topic=v('f_topic'); if(!topic)return'';
+    var aud=v('f_aud1')||'người trẻ 22–35 tuổi';
+    var des=v('f_des1')||'ảnh cuộn 1:1 (1080x1080px)';
+    var vis=v('f_vis1')||'flat design + icon';
+    var extras=chips.join(', ');
+    var n=parseInt(v('f_cnt1'))||4;
+    var isCar=des.indexOf('cuộn')>-1||des.indexOf('1:1')>-1;
+    var L=[];
+    L.push('Bạn là chuyên gia thiết kế ảnh truyền thông và sáng tạo nội dung tài chính cho người Việt Nam.\n');
+    if(isCar){
+      L.push('Hãy tạo bộ ảnh gồm '+n+' ảnh vuông (1:1, 1080x1080px) về chủ đề: "'+topic+'"');
+      L.push('QUAN TRỌNG: Chỉ tạo Ảnh 1/'+n+' trước. Gõ "Tiếp theo" để tạo các ảnh kế tiếp.\n');
+    } else {
+      L.push('Hãy tạo một ảnh truyền thông ('+des+') về chủ đề: "'+topic+'"\n');
+    }
+    L.push('=== NỘI DUNG & SÁNG TẠO ===');
+    L.push('Chủ đề: '+topic);
+    L.push('Đối tượng: '+aud);
+    L.push('Phong cách hình ảnh: '+vis);
+    if(extras) L.push('Yêu cầu bổ sung: '+extras);
+    L.push('Tự sáng tạo tiêu đề gây tò mò, các điểm chính thực tế hữu ích, lời kêu gọi hành động phù hợp.');
+    L.push('Nếu đề cập đến sản phẩm Generali, tham khảo thông tin tại: https://generali.vn/san-pham');
+    if(isCar){
+      L.push('\n=== CẤU TRÚC BỘ ẢNH ===');
+      L.push('Ảnh 1/'+n+': TRANG BÌA — Câu hỏi hoặc tiêu đề gây tò mò mạnh. 1 ý duy nhất, bắt mắt.');
+      for(var i=2;i<=n;i++){
+        if(i<n) L.push('Ảnh '+i+'/'+n+': ĐIỂM CHÍNH '+(i-1)+' — Chỉ 1 mẹo/ý tưởng + icon. Tối đa 10 chữ nội dung.');
+        else L.push('Ảnh '+n+'/'+n+': KẾT LUẬN — Tổng kết + lời mời liên hệ đội ngũ Generali.');
+      }
+      L.push('Lưu ý: Mỗi ảnh 1 ý duy nhất.');
+    }
+    L.push('\n=== '+LAYOUTS[layout].vi+' ===');
+    L.push('\n=== '+getBRAND()+' ===');
+    L.push('\n=== THÔNG SỐ ===');
+    if(isCar){
+      L.push('- Kích thước: 1080x1080px — Đây là Ảnh 1/'+n);
+      L.push('- Tất cả '+n+' ảnh nhất quán màu sắc và phong cách');
+      L.push('- KHÔNG tạo nhiều panel trong 1 ảnh.');
+      L.push('\nTạo Ảnh 1/'+n+' ngay bây giờ.');
+    } else {
+      L.push('- Kích thước: '+des+' | Ngôn ngữ: Tiếng Việt');
+      L.push('- KHÔNG tạo nhiều panel trong 1 ảnh.');
+      L.push('\nTạo ảnh ngay.');
+    }
+    return L.join('\n');
+  }
+},
+// ── GOAL 2: Câu chuyện ──
+{
+  id:2,
+  fields:function(){return`
+<div class="fc"><div class="fc-hd"><div class="fc-num">1</div><div class="fc-title">Loại biến cố</div><span class="tag">Bắt buộc</span></div>
+  <select id="f_evt" onchange="onEvt()">
+    <option value="">— Chọn hoặc tự nhập bên dưới —</option>
+    <option value="tai nạn giao thông bất ngờ">Tai nạn giao thông bất ngờ</option>
+    <option value="phát hiện bệnh hiểm nghèo">Phát hiện bệnh hiểm nghèo</option>
+    <option value="mất việc làm đột ngột">Mất việc làm đột ngột</option>
+    <option value="người trụ cột gia đình qua đời">Người trụ cột gia đình qua đời</option>
+    <option value="chi phí điều trị dài hạn vượt kỳ vọng">Chi phí điều trị vượt kỳ vọng</option>
+    <option value="custom">✏️ Tự nhập tình huống khác...</option>
+  </select>
+  <input type="text" id="f_evt_custom" placeholder="Mô tả tình huống cụ thể..." oninput="render()" style="margin-top:8px;display:none">
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">2</div><div class="fc-title">Nhân vật & bối cảnh</div><span class="tag opt">Tuỳ chọn</span></div>
+  <input type="text" id="f_char" placeholder="VD: gia đình trẻ 2 con, chồng 35 tuổi, TP.HCM..." oninput="render()">
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">3</div><div class="fc-title">Loại thiết kế</div></div>
+  <div class="two-col">
+    <select id="f_des2" onchange="onDes('f_des2','blk_cnt2')">
+      <option value="poster dọc 9:16 (1080x1920px)">Poster dọc 9:16</option>
+      <option value="ảnh vuông 1:1 (1080x1080px)">Ảnh vuông 1:1</option>
+      <option value="infographic dọc 4:5 (1080x1350px)">Infographic dọc 4:5</option>
+      <option value="infographic ngang 16:9 (1920x1080px)">Infographic ngang 16:9</option>
+    </select>
+    <select id="f_tone2" onchange="render()">
+      <option value="xúc cảm, chân thực, hy vọng">Xúc cảm, hy vọng</option>
+      <option value="ấm áp, nhẹ nhàng, gần gũi">Ấm áp, gần gũi</option>
+      <option value="truyền cảm hứng, mạnh mẽ">Truyền cảm hứng</option>
+    </select>
+  </div>
+</div>
+<div id="blk_cnt2" style="display:none"><div class="fc"><div class="fc-hd"><div class="fc-num">3b</div><div class="fc-title">Muốn tạo bao nhiêu ảnh?</div><span class="tag">Ảnh 1:1</span></div>
+  ${countBlock('f_cnt2',3,'Gợi ý: 3–5 ảnh')}
+  <div class="ibox-amber">
+    <strong>Mỗi ảnh kể 1 phần câu chuyện:</strong> Khó khăn → Đồng hành → Phục hồi.<br>
+    Gõ <strong>"Tiếp theo"</strong> để tạo ảnh kế tiếp.
+  </div>
+</div></div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">4</div><div class="fc-title">Kiểu bố cục</div><span class="tag">Chọn 1</span></div>
+  ${layBlock('lay2','flow')}
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">5</div><div class="fc-title">Yêu cầu thêm</div><span class="tag opt">Tuỳ chọn</span></div>
+  <div class="chips">
+    <span class="chip" onclick="tog(this,'Không dùng tên thật nhân vật')">Không tên thật</span>
+    <span class="chip" onclick="tog(this,'Không quá bi thảm, giữ hy vọng')">Không bi thảm</span>
+    <span class="chip" onclick="tog(this,'Có số tiền hoặc con số cụ thể')">Có số cụ thể</span>
+    <span class="chip" onclick="tog(this,'Kết thúc bằng thông điệp tích cực')">Kết tích cực</span>
+    <span class="chip" onclick="tog(this,'Thể hiện tình cảm gia đình người Việt')">Tình cảm gia đình Việt</span>
+  </div>
+</div>`;},
+  buildPrompt:function(){
+    var evtSel=v('f_evt'),evtCust=v('f_evt_custom');
+    var evt=evtSel==='custom'?evtCust:evtSel; if(!evt)return'';
+    var ch=v('f_char')||'một gia đình trẻ người Việt Nam';
+    var des=v('f_des2')||'poster dọc 9:16', tone=v('f_tone2')||'xúc cảm, chân thực, hy vọng';
+    var n=parseInt(v('f_cnt2'))||3;
+    var isCar=des.indexOf('1:1')>-1;
+    var extras=chips.join(', ');
+    var L=[];
+    L.push('Bạn là chuyên gia thiết kế ảnh truyền thông cảm xúc cho Generali Việt Nam.\n');
+    if(isCar){
+      L.push('Hãy tạo bộ ảnh gồm '+n+' ảnh vuông (1:1, 1080x1080px) kể câu chuyện của '+ch+' trải qua '+evt+' và được Generali hỗ trợ vượt qua.');
+      L.push('QUAN TRỌNG: Chỉ tạo Ảnh 1/'+n+' trước. Gõ "Tiếp theo" để tạo ảnh kế tiếp.\n');
+      L.push('=== CẤU TRÚC BỘ ẢNH ===');
+      L.push('Ảnh 1/'+n+': KHOẢNH KHẮC KHÓ KHĂN — Hình ảnh tình huống '+evt+'. 1 tiêu đề ngắn chạm cảm xúc (tối đa 8 chữ).');
+      if(n>=3) L.push('Ảnh 2/'+n+': GENERALI ĐỒNG HÀNH — Hình ảnh hỗ trợ và đồng hành nhẹ nhàng.');
+      L.push('Ảnh '+n+'/'+n+': HY VỌNG & PHỤC HỒI — Gia đình sum họp, ánh sáng ấm. Thông điệp tích cực + logo Generali.');
+    } else {
+      L.push('Hãy tạo một ảnh truyền thông ('+des+') kể câu chuyện của '+ch+' trải qua '+evt+' và được Generali Việt Nam hỗ trợ.\n');
+      L.push('=== CẤU TRÚC HÌNH ẢNH ===');
+      L.push('- Phần trên: Khoảnh khắc khó khăn — cảm xúc mạnh qua hình ảnh');
+      L.push('- Phần giữa: Sự hiện diện nhẹ nhàng của Generali (tài liệu, logo, bàn tay hỗ trợ)');
+      L.push('- Phần dưới: Phục hồi, hy vọng, gia đình sum họp — ánh sáng ấm áp');
+    }
+    L.push('\n=== SÁNG TẠO NỘI DUNG ===');
+    L.push('Tự sáng tạo tiêu đề chạm cảm xúc (tối đa 8 chữ) + 1–2 dòng ngắn cho thấy Generali đã giúp như thế nào.');
+    L.push('Nhân vật: '+ch+' | Tình huống: '+evt);
+    L.push('Phong cách: '+tone);
+    if(extras) L.push('Yêu cầu: '+extras);
+    L.push('\n=== '+LAYOUTS[layout].vi+' ===');
+    L.push('\n=== '+getBRAND()+' ===');
+    L.push('- Dùng màu đỏ có chọn lọc — kết hợp tông màu ấm (kem, be) để làm mềm cảm xúc');
+    L.push('\n=== THÔNG SỐ ===');
+    L.push('- Kích thước: '+(isCar?'1080x1080px — Đây là Ảnh 1/'+n:des));
+    L.push('- Ngôn ngữ: Tiếng Việt | KHÔNG thể hiện đau khổ quá mức');
+    L.push(isCar?'\nTạo Ảnh 1/'+n+' ngay bây giờ.':'\nTạo ảnh ngay.');
+    return L.join('\n');
+  }
+},
+// ── GOAL 3: Giới thiệu bản thân ──
+{
+  id:3,
+  fields:function(){return`
+<div class="fc"><div class="fc-hd"><div class="fc-num">1</div><div class="fc-title">Thông tin cơ bản</div><span class="tag">Bắt buộc</span></div>
+  <input type="text" id="f_name" placeholder="Tên của bạn" oninput="render()">
+  <div class="two-col" style="margin-top:8px">
+    <input type="text" id="f_yrs" placeholder="Số năm kinh nghiệm" oninput="render()">
+    <input type="text" id="f_area" placeholder="Khu vực (VD: TP.HCM)" oninput="render()">
+  </div>
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">2</div><div class="fc-title">Điều khách hàng nhớ đến bạn</div><span class="tag opt">Tuỳ chọn</span></div>
+  <input type="text" id="f_val" placeholder="VD: luôn giải thích rõ ràng, đồng hành lâu dài..." oninput="render()">
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">3</div><div class="fc-title">Loại thiết kế & phong cách</div></div>
+  <div class="two-col">
+    <select id="f_des3" onchange="onDes('f_des3','blk_cnt3')">
+      <option value="poster dọc 9:16 (1080x1920px)">Poster dọc 9:16</option>
+      <option value="ảnh vuông 1:1 (1080x1080px)">Ảnh vuông 1:1</option>
+      <option value="infographic dọc 4:5 (1080x1350px)">Infographic dọc 4:5</option>
+      <option value="infographic ngang 16:9 (1920x1080px)">Infographic ngang 16:9</option>
+    </select>
+    <select id="f_style3" onchange="render()">
+      <option value="chuyên nghiệp nhưng gần gũi, đáng tin">Chuyên nghiệp, gần gũi</option>
+      <option value="trẻ trung, năng động, hiện đại">Trẻ trung, năng động</option>
+      <option value="ấm áp, chân thành, đáng tin">Ấm áp, đáng tin</option>
+      <option value="sang trọng, tinh tế, cao cấp">Sang trọng, tinh tế</option>
+    </select>
+  </div>
+</div>
+<div id="blk_cnt3" style="display:none"><div class="fc"><div class="fc-hd"><div class="fc-num">3b</div><div class="fc-title">Muốn tạo bao nhiêu ảnh?</div><span class="tag">Ảnh 1:1</span></div>
+  ${countBlock('f_cnt3',3,'Gợi ý: 3–5 ảnh')}
+  <div class="ibox-amber"><strong>Mỗi ảnh giới thiệu 1 điểm mạnh của bạn.</strong><br>Gõ <strong>"Tiếp theo"</strong> để tạo ảnh kế tiếp.</div>
+</div></div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">4</div><div class="fc-title">Kiểu bố cục</div><span class="tag">Chọn 1</span></div>
+  ${layBlock('lay3','align')}
+</div>
+<div class="fc"><div class="fc-hd"><div class="fc-num">5</div><div class="fc-title">Yêu cầu thêm</div><span class="tag opt">Tuỳ chọn</span></div>
+  <div class="chips">
+    <span class="chip" onclick="tog(this,'Có lời mời kết nối ấm áp ở cuối')">Lời mời kết nối</span>
+    <span class="chip" onclick="tog(this,'Không dùng câu sáo rỗng hay cliché')">Không sáo rỗng</span>
+    <span class="chip" onclick="tog(this,'Kết bằng câu hỏi tương tác')">Câu hỏi tương tác</span>
+    <span class="chip" onclick="tog(this,'Có số liệu thành tích cụ thể')">Có số liệu thành tích</span>
+  </div>
+</div>
+<div class="fc" style="background:var(--gbg);border-color:var(--gbd)">
+  <div class="fc-hd">
+    <div style="width:26px;height:26px;border-radius:50%;background:#1E7E4A;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0">📸</div>
+    <div class="fc-title" style="color:#1b5e20">Thêm ảnh chân dung của bạn vào thiết kế</div>
+  </div>
+  <div class="ibox-green" style="border-radius:8px">
+    <strong>Sau khi tạo Prompt:</strong><br>
+    1. Copy prompt → Mở ChatGPT → Dán vào → Nhấn Enter<br>
+    2. Nhấn 📎 → Upload <strong>ảnh chân dung của bạn</strong><br>
+    3. Gửi thêm: <em>"Dùng khuôn mặt người trong ảnh này, đặt vào vùng chân dung trong thiết kế"</em><br>
+    4. ChatGPT tạo thiết kế <strong>có hình ảnh của bạn!</strong>
+  </div>
+</div>`;},
+  buildPrompt:function(){
+    var name=v('f_name'),yrs=v('f_yrs'),area=v('f_area'),val=v('f_val');
+    if(!name&&!yrs)return'';
+    var des=v('f_des3')||'poster dọc 9:16', style=v('f_style3')||'chuyên nghiệp nhưng gần gũi';
+    var n=parseInt(v('f_cnt3'))||3;
+    var isCar=des.indexOf('1:1')>-1;
+    var extras=chips.join(', ');
+    var hoSo=name+(yrs?', '+yrs+' năm kinh nghiệm tại Generali Việt Nam':', nhân sự Sale / Đại lý Generali Việt Nam')+(area?', khu vực '+area:'');
+    var L=[];
+    L.push('Bạn là chuyên gia thiết kế thương hiệu cá nhân cho nhân sự Sale / Đại lý Generali Việt Nam.\n');
+    if(isCar){
+      L.push('Hãy tạo bộ ảnh gồm '+n+' ảnh vuông (1:1, 1080x1080px) giới thiệu bản thân nhân sự Sale / Đại lý: '+hoSo+'.');
+      L.push('QUAN TRỌNG: Chỉ tạo Ảnh 1/'+n+' trước. Gõ "Tiếp theo" để tạo ảnh kế tiếp.\n');
+      L.push('=== CẤU TRÚC BỘ ẢNH ===');
+      L.push('Ảnh 1/'+n+': GIỚI THIỆU — Tên '+name+' nổi bật, chức danh, tagline cá nhân (tối đa 8 chữ). Để vùng rõ ràng cho ảnh chân dung.');
+      for(var i=2;i<=n;i++){
+        if(i<n) L.push('Ảnh '+i+'/'+n+': ĐIỂM MẠNH '+(i-1)+' — Chỉ 1 giá trị/điểm mạnh duy nhất. Ngắn gọn, dễ nhớ.');
+        else L.push('Ảnh '+n+'/'+n+': KÊU GỌI KẾT NỐI — "Liên hệ ngay" + icon Zalo/điện thoại + logo Generali.');
+      }
+    } else {
+      L.push('Hãy tạo một ảnh thương hiệu cá nhân ('+des+') cho nhân sự Sale / Đại lý giới thiệu bản thân trên mạng xã hội.\n');
+      L.push('=== THIẾT KẾ ===');
+      L.push('- VÙNG CHÂN DUNG: Để vùng nổi bật cho ảnh chân dung — người dùng sẽ upload ảnh thật của họ vào sau');
+      L.push('- TÊN: Hiển thị "'+(name||'[Tên]')+'" kiểu chữ đậm lớn');
+      L.push('- TAGLINE: Tự tạo tagline ngắn (tối đa 8 chữ), toát lên giá trị và sự tin cậy');
+      L.push('- 3 ĐIỂM NỔI BẬT: Mỗi dòng tối đa 10 chữ');
+      L.push('- KÊU GỌI: "Liên hệ ngay" + icon Zalo/điện thoại');
+    }
+    L.push('\n=== HỒ SƠ TƯ VẤN VIÊN ===');
+    L.push('Thông tin: '+hoSo);
+    if(val) L.push('Điều khách hàng nhớ đến: '+val);
+    L.push('Phong cách: '+style);
+    if(extras) L.push('Yêu cầu thêm: '+extras);
+    L.push('Tự sáng tạo tagline và nội dung phù hợp với hồ sơ và phong cách trên.');
+    L.push('\n=== '+LAYOUTS[layout].vi+' ===');
+    L.push('\n=== '+getBRAND()+' ===');
+    L.push('\n=== THÔNG SỐ ===');
+    L.push('- Kích thước: '+(isCar?'1080x1080px — Đây là Ảnh 1/'+n:des));
+    L.push('- Vùng chân dung rõ ràng — có khung hoặc silhouette để đặt ảnh thật vào sau');
+    L.push('- Ngôn ngữ: Tiếng Việt | Cảm giác: Đáng tin, chuyên nghiệp, muốn kết nối');
+    L.push(isCar?'\nTạo Ảnh 1/'+n+' ngay bây giờ.':'\nTạo ảnh ngay.');
+    return L.join('\n');
+  }
+},
+// ── GOAL 4: Tóm tắt BMH ──
+{
+  id:4,
+  fields:function(){return`
+<!-- BƯỚC 1 -->
+<div class="fc" style="border-top:3px solid #1E40AF">
+  <div style="display:flex;align-items:center;gap:9px;margin-bottom:11px">
+    <div style="width:30px;height:30px;border-radius:50%;background:#1E40AF;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+    <div>
+      <div style="font-size:13px;font-weight:700;color:#1E40AF">Bước 1 · Tóm tắt BMH</div>
+      <div style="font-size:10.5px;color:var(--txt3);margin-top:1px">Đọc & xác nhận dữ liệu trước khi tạo ảnh</div>
+    </div>
+  </div>
+  <div class="ibox-blue" style="border-radius:8px;margin-bottom:11px">
+    <strong>Cách thực hiện:</strong><br>
+    1. Nhấn nút Copy bên dưới → Mở ChatGPT (GPT-4o)<br>
+    2. Dán prompt vào chat → Nhấn 📎 → Upload <strong>Bảng Minh Họa</strong><br>
+    3. Gửi → ChatGPT trả bảng tóm tắt dữ liệu<br>
+    4. <strong>Đọc kỹ và xác nhận thông tin đúng</strong> → rồi mới sang Bước 2
+  </div>
+  <button onclick="copyBMHInline(1,this)" style="width:100%;background:#1E40AF;color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s">
+    📋  Copy Prompt Bước 1 – Tóm tắt BMH
+  </button>
+</div>
+
+<!-- DIVIDER -->
+<div style="display:flex;align-items:center;gap:10px;padding:4px 0">
+  <div style="flex:1;height:1px;background:var(--bd)"></div>
+  <div style="font-size:11px;color:var(--txt3);background:var(--bg);padding:2px 10px;border-radius:20px;border:1px solid var(--bd)">Sau khi xác nhận đúng ↓</div>
+  <div style="flex:1;height:1px;background:var(--bd)"></div>
+</div>
+
+<!-- BƯỚC 2 -->
+<div class="fc" style="border-top:3px solid var(--red)">
+  <div style="display:flex;align-items:center;gap:9px;margin-bottom:11px">
+    <div style="width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+    <div>
+      <div style="font-size:13px;font-weight:700;color:var(--red)">Bước 2 · Tạo ảnh từ dữ liệu BMH</div>
+      <div style="font-size:10.5px;color:var(--txt3);margin-top:1px">Chọn thiết kế → lấy Prompt → dán vào CÙNG chat ChatGPT</div>
+    </div>
+  </div>
+  <div class="ibox-red" style="border-radius:8px;margin-bottom:11px">
+    ⚠️ <strong>Quan trọng:</strong> Dán Prompt Bước 2 vào <strong>cùng cuộc hội thoại</strong> với Bước 1 — không mở chat mới để ChatGPT dùng đúng dữ liệu đã đọc.
+  </div>
+  <div class="fc-hd" style="margin-bottom:9px"><div class="fc-num" style="background:var(--red)">A</div><div class="fc-title">Loại ấn phẩm</div><span class="tag">Chọn 1</span></div>
+  <select id="f_des_bmh" onchange="render()">
+    <option value="infographic ngang 16:9 (1920x1080px)">Infographic ngang 16:9 (khuyến nghị)</option>
+    <option value="infographic dọc 4:5 (1080x1350px)">Infographic dọc 4:5</option>
+    <option value="poster dọc 9:16 (1080x1920px)">Poster dọc 9:16</option>
+  </select>
+  <div class="fc-hd" style="margin:12px 0 0"><div class="fc-num" style="background:var(--red)">B</div><div class="fc-title">Kiểu bố cục</div><span class="tag">Chọn 1</span></div>
+  ${layBlock('lay4','grid')}
+  <button onclick="copyBMHInline(2,this)" style="width:100%;background:var(--red);color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;margin-top:12px">
+    📋  Copy Prompt Bước 2 – Tạo ảnh
+  </button>
+  <div style="font-size:10.5px;color:var(--txt3);text-align:center;margin-top:7px">Dán vào cùng chat ChatGPT đang dùng ở Bước 1</div>
+</div>`;},
+  buildPrompt:function(){return'BMH';}
+},
+// ── GOAL 5: Ecard Sự kiện ──
+{
+  id:5,
+  fields:function(){return`
+<div class="ibox-red" style="border-radius:10px;margin-bottom:2px">
+  <strong>🪪 Ecard Sự kiện</strong> — Điền thông tin bên dưới để tạo Prompt thiết kế Ecard mời tham dự chuyên nghiệp theo chuẩn Generali.
+</div>
+
+<!-- NHÓM 1: Thông tin cốt lõi -->
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">1</div><div class="fc-title">Tên chương trình</div><span class="tag">Bắt buộc</span></div>
+  <input type="text" id="ec_name" placeholder="VD: Ngày Mai Vững Chắc, Kick-off 2026..." oninput="renderEC()">
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">2</div><div class="fc-title">Loại chương trình</div><span class="tag">Bắt buộc</span></div>
+  <select id="ec_type" onchange="onECType()">
+    <option value="">— Chọn loại —</option>
+    <option value="Hội thảo sản phẩm">Hội thảo sản phẩm</option>
+    <option value="Sự kiện nội bộ">Sự kiện nội bộ</option>
+    <option value="Chương trình đào tạo">Chương trình đào tạo</option>
+    <option value="Ra mắt sản phẩm mới">Ra mắt sản phẩm mới</option>
+    <option value="custom">✏️ Khác — tự nhập...</option>
+  </select>
+  <input type="text" id="ec_type_custom" placeholder="Nhập loại chương trình..." oninput="renderEC()" style="margin-top:8px;display:none">
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">3</div><div class="fc-title">Tagline / Slogan phụ</div><span class="tag">Bắt buộc</span></div>
+  <input type="text" id="ec_tagline" placeholder="VD: Hiểu đúng bảo hiểm – vững chắc tương lai" oninput="renderEC()">
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">4</div><div class="fc-title">Thời gian & Hình thức</div><span class="tag">Bắt buộc</span></div>
+  <input type="text" id="ec_datetime" placeholder="VD: 19:00–21:00, Ngày 13/5/2025" oninput="renderEC()" style="margin-bottom:8px">
+  <div class="two-col">
+    <select id="ec_format" onchange="onECFormat()">
+      <option value="Online">Online</option>
+      <option value="Offline">Offline</option>
+      <option value="Hybrid">Hybrid</option>
+    </select>
+    <select id="ec_platform" onchange="onECPlatform()">
+      <option value="MS Teams">MS Teams</option>
+      <option value="Zoom">Zoom</option>
+      <option value="Google Meet">Google Meet</option>
+      <option value="offline_addr">📍 Nhập địa chỉ...</option>
+    </select>
+  </div>
+  <input type="text" id="ec_address" placeholder="Nhập địa chỉ tổ chức..." oninput="renderEC()" style="margin-top:8px;display:none">
+</div>
+
+<!-- NHÓM 2: Điểm nhấn & Thông điệp -->
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">5</div><div class="fc-title">Điểm nhấn chương trình</div><span class="tag opt">Chọn tối đa 4</span></div>
+  <div class="chips" id="ec_highlight_chips"></div>
+  <input type="text" id="ec_highlight_custom" placeholder="Thêm điểm nhấn khác..." oninput="renderEC()" style="margin-top:9px">
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">6</div><div class="fc-title">Thông điệp lợi ích</div><span class="tag opt">Chọn tối đa 3</span></div>
+  <div class="chips" id="ec_benefit_chips"></div>
+  <input type="text" id="ec_benefit_custom" placeholder="Thêm thông điệp khác..." oninput="renderEC()" style="margin-top:9px">
+</div>
+
+<!-- NHÓM 3: Thiết kế -->
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">7</div><div class="fc-title">Phong cách ảnh nền</div><span class="tag opt">Tuỳ chọn</span></div>
+  <div class="chips">
+    <span class="chip" id="ecbg_family" onclick="setECBg('Gia đình ấm áp, người Việt Nam',this)">👨‍👩‍👧 Gia đình ấm áp</span>
+    <span class="chip" id="ecbg_biz" onclick="setECBg('Doanh nhân chuyên nghiệp',this)">💼 Doanh nhân</span>
+    <span class="chip" id="ecbg_minimal" onclick="setECBg('Tối giản, trừu tượng, hình học',this)">⬜ Tối giản</span>
+  </div>
+  <input type="text" id="ec_bg_custom" placeholder="Mô tả phong cách khác... VD: ánh sáng vàng rực rỡ, thành phố ban đêm" oninput="renderEC()" style="margin-top:9px">
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">8</div><div class="fc-title">Kích thước Ecard</div></div>
+  <div class="two-col">
+    <div class="lcard on" id="ecsize_poster" onclick="setECSize('poster dọc 9:16 (1080x1920px)',this,'ecsize_poster','ecsize_square','ecsize_land')">
+      <span class="lcard-e">📱</span><span class="lcard-n">Poster 9:16</span><span class="lcard-h">Mặc định</span>
+    </div>
+    <div class="lcard" id="ecsize_square" onclick="setECSize('ảnh vuông 1:1 (1080x1080px)',this,'ecsize_poster','ecsize_square','ecsize_land')">
+      <span class="lcard-e">⬛</span><span class="lcard-n">Vuông 1:1</span><span class="lcard-h">Instagram</span>
+    </div>
+  </div>
+  <div style="margin-top:7px">
+    <div class="lcard" id="ecsize_land" onclick="setECSize('ngang 16:9 (1920x1080px)',this,'ecsize_poster','ecsize_square','ecsize_land')">
+      <span class="lcard-e">🖥️</span><span class="lcard-n">Ngang 16:9</span><span class="lcard-h">Presentation / Banner</span>
+    </div>
+  </div>
+  <div class="brand-note" style="margin-top:9px">
+    <div class="b-swatches"><div class="b-sw" style="background:#C5281C"></div><div class="b-sw" style="background:#fff;border-color:#ddd"></div><div class="b-sw" style="background:#F5F5F5"></div></div>
+    <div class="brand-note-text"><strong>Màu Đỏ Generali #C5281C cố định</strong> theo bộ nhận diện · Logo đặt góc trên trái · Không tuỳ chỉnh màu</div>
+  </div>
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">9</div><div class="fc-title">Nội dung thư mời</div><span class="tag opt">Tuỳ chọn</span></div>
+  <textarea id="ec_invite" rows="3" placeholder="Dán nội dung thư mời hoặc mô tả ngắn về chương trình để AI thiết kế sát nội dung hơn..." oninput="renderEC()"></textarea>
+</div>
+`},
+  buildPrompt:function(){return buildECardPrompt();}
+},
+// ── GOAL 6: MC Script ──
+{
+  id:6,
+  fields:function(){return`
+<div class="ibox-red" style="border-radius:10px;margin-bottom:2px">
+  <strong>🎤 MC Script</strong> — Tạo Prompt để AI viết kịch bản dẫn chương trình nội bộ hoàn chỉnh, 2 bước.
+</div>
+
+<!-- NHÓM 1: Thông tin cốt lõi -->
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">1</div><div class="fc-title">Tên chương trình</div><span class="tag">Bắt buộc</span></div>
+  <input type="text" id="mc_name" placeholder="VD: Kick-off GAD Q2, Lễ tổng kết năm 2025..." oninput="renderMC()">
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">2</div><div class="fc-title">Loại sự kiện</div><span class="tag">Bắt buộc</span></div>
+  <select id="mc_type" onchange="onMCType()">
+    <option value="">— Chọn loại —</option>
+    <option value="Hội thảo sản phẩm">Hội thảo sản phẩm</option>
+    <option value="Kick-off / Lễ ra quân">Kick-off / Lễ ra quân</option>
+    <option value="Gala / Lễ vinh danh">Gala / Lễ vinh danh</option>
+    <option value="Chương trình đào tạo">Chương trình đào tạo</option>
+    <option value="Họp GAD / Họp nội bộ">Họp GAD / Họp nội bộ</option>
+    <option value="custom">✏️ Khác — tự nhập...</option>
+  </select>
+  <input type="text" id="mc_type_custom" placeholder="Nhập loại sự kiện..." oninput="renderMC()" style="margin-top:8px;display:none">
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">3</div><div class="fc-title">Thời lượng & Hình thức</div><span class="tag">Bắt buộc</span></div>
+  <div class="two-col">
+    <select id="mc_duration" onchange="renderMC()">
+      <option value="khoảng 1 giờ">1 giờ</option>
+      <option value="khoảng 2 giờ">2 giờ</option>
+      <option value="nửa ngày (3–4 giờ)">Nửa ngày</option>
+      <option value="cả ngày (7–8 giờ)">Cả ngày</option>
+    </select>
+    <select id="mc_mode" onchange="renderMC()">
+      <option value="Offline">Offline</option>
+      <option value="Online">Online</option>
+      <option value="Hybrid">Hybrid</option>
+    </select>
+  </div>
+</div>
+
+<!-- NHÓM 2: Cấu trúc chương trình -->
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">4</div><div class="fc-title">Các phần chính</div><span class="tag opt">Tick hoặc tự nhập</span></div>
+  <div class="chips" id="mc_parts_chips"></div>
+  <input type="text" id="mc_parts_custom" placeholder="Thêm phần khác... VD: Demo sản phẩm, Ký kết..." oninput="renderMC()" style="margin-top:9px">
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">5</div><div class="fc-title">Tiết mục đặc biệt</div><span class="tag opt">Tuỳ chọn</span></div>
+  <div class="chips">
+    <span class="chip" onclick="tog(this,'Tiết mục văn nghệ / ca nhạc')">🎵 Văn nghệ</span>
+    <span class="chip" onclick="tog(this,'Minigame tương tác')">🎮 Minigame</span>
+    <span class="chip" onclick="tog(this,'Lễ trao giải / vinh danh')">🏆 Trao giải</span>
+    <span class="chip" onclick="tog(this,'Chụp ảnh lưu niệm nhóm')">📸 Chụp ảnh</span>
+    <span class="chip" onclick="tog(this,'Tiệc / Networking sau chương trình')">🥂 Tiệc / Networking</span>
+  </div>
+</div>
+
+<!-- NHÓM 3: Phong cách MC -->
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">6</div><div class="fc-title">Tông giọng MC</div><span class="tag opt">Chọn 1</span></div>
+  <div class="chips">
+    <span class="chip" id="mctone_warm" onclick="setMCTone('Thân thiện, gần gũi, ấm áp',this)">😊 Thân thiện</span>
+    <span class="chip" id="mctone_formal" onclick="setMCTone('Trang trọng, chuyên nghiệp, lịch sự',this)">🎩 Trang trọng</span>
+    <span class="chip" id="mctone_inspire" onclick="setMCTone('Truyền cảm hứng, nhiệt huyết, bùng cháy',this)">🔥 Truyền cảm hứng</span>
+    <span class="chip" id="mctone_fun" onclick="setMCTone('Hài hước nhẹ nhàng, vui tươi, tự nhiên',this)">😄 Hài hước nhẹ</span>
+  </div>
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">7</div><div class="fc-title">Đối tượng khán giả</div><span class="tag opt">Tick hoặc tự nhập</span></div>
+  <div class="chips">
+    <span class="chip" onclick="tog(this,'Đại lý / Agent')">Đại lý / Agent</span>
+    <span class="chip" onclick="tog(this,'Nhân sự Sale / Agent')">Nhân sự Sale / Agent</span>
+    <span class="chip" onclick="tog(this,'Ban lãnh đạo / Quản lý cấp cao')">Ban lãnh đạo</span>
+    <span class="chip" onclick="tog(this,'Hỗn hợp nhiều nhóm đối tượng')">Hỗn hợp</span>
+  </div>
+  <input type="text" id="mc_audience_custom" placeholder="Mô tả đối tượng khác... VD: OM mới bổ nhiệm, Sale team khu vực HN" oninput="renderMC()" style="margin-top:9px">
+</div>
+
+<!-- NHÓM 4: Nâng cao -->
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">8</div><div class="fc-title">Khách mời</div><span class="tag opt">Tuỳ chọn</span></div>
+  <textarea id="mc_speakers" rows="3" placeholder="VD: Anh Nguyễn Văn A – Giám đốc Kinh doanh&#10;Chị Trần Thị B – Huấn luyện viên quốc gia&#10;Anh C – GAD xuất sắc khu vực HCM..." oninput="renderMC()"></textarea>
+</div>
+
+<div class="fc">
+  <div class="fc-hd"><div class="fc-num">9</div><div class="fc-title">Ghi chú đặc biệt cho MC</div><span class="tag opt">Tuỳ chọn</span></div>
+  <textarea id="mc_note" rows="2" placeholder="VD: Tránh đề cập đến X, nhấn mạnh phần trao giải, có đoạn chào mừng lãnh đạo từ Hà Nội..." oninput="renderMC()"></textarea>
+</div>
+
+<!-- 2-step output buttons -->
+<div class="fc" style="border-top:3px solid #1E40AF">
+  <div style="display:flex;align-items:center;gap:9px;margin-bottom:11px">
+    <div style="width:30px;height:30px;border-radius:50%;background:#1E40AF;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+    <div>
+      <div style="font-size:13px;font-weight:700;color:#1E40AF">Bước 1 · Tạo khung kịch bản</div>
+      <div style="font-size:10.5px;color:var(--txt3);margin-top:1px">Flow các phần, timing, transition phrases</div>
+    </div>
+  </div>
+  <div class="ibox-blue" style="border-radius:8px;margin-bottom:11px">
+    Dán vào ChatGPT / Gemini → AI trả về <strong>khung kịch bản hoàn chỉnh</strong> với thời gian từng phần và lời dẫn chuyển cảnh.
+  </div>
+  <button id="mcCopyBtn1" onclick="copyMCScript(1)" style="width:100%;background:#1E40AF;color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s">
+    📋 Copy Prompt Bước 1 – Khung kịch bản
+  </button>
+</div>
+
+<div style="display:flex;align-items:center;gap:10px;padding:4px 0">
+  <div style="flex:1;height:1px;background:var(--bd)"></div>
+  <div style="font-size:11px;color:var(--txt3);background:var(--bg);padding:2px 10px;border-radius:20px;border:1px solid var(--bd)">Sau khi có khung kịch bản ↓</div>
+  <div style="flex:1;height:1px;background:var(--bd)"></div>
+</div>
+
+<div class="fc" style="border-top:3px solid var(--red)">
+  <div style="display:flex;align-items:center;gap:9px;margin-bottom:11px">
+    <div style="width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+    <div>
+      <div style="font-size:13px;font-weight:700;color:var(--red)">Bước 2 · Viết lời dẫn chi tiết</div>
+      <div style="font-size:10.5px;color:var(--txt3);margin-top:1px">Lời MC đầy đủ từng phần theo tông giọng đã chọn</div>
+    </div>
+  </div>
+  <div class="ibox-red" style="border-radius:8px;margin-bottom:11px">
+    ⚠️ <strong>Dán vào cùng cuộc hội thoại</strong> với Bước 1 để AI viết lời dẫn sát với khung kịch bản đã tạo.
+  </div>
+  <button id="mcCopyBtn2" onclick="copyMCScript(2)" style="width:100%;background:var(--red);color:#fff;border:none;border-radius:10px;padding:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s">
+    📋 Copy Prompt Bước 2 – Lời dẫn chi tiết
+  </button>
+  <div style="font-size:10.5px;color:var(--txt3);text-align:center;margin-top:7px">Dán vào cùng chat đang dùng ở Bước 1</div>
+</div>
+`},
+  buildPrompt:function(){return'MC';}
+}
+];
+
+// ── BUILD BMH PROMPTS ──
+function buildBMHPrompts(){
+  var des=v('f_des_bmh')||'infographic ngang 16:9 (1920x1080px)';
+
+  var p1=[
+    'Bạn là chuyên gia phân tích Bảng Minh Họa bảo hiểm nhân thọ.',
+    '',
+    'Nhiệm vụ: Đọc toàn bộ Bảng Minh Họa (BMH) được đính kèm và trích xuất CHÍNH XÁC các thông tin quan trọng nhất.',
+    '',
+    '=== QUY TẮC PHÂN TÍCH ===',
+    '- CHỈ sử dụng dữ liệu có trong BMH. Không suy luận, không ước tính.',
+    '- Nếu không tìm thấy → ghi "Không tìm thấy".',
+    '- Giữ nguyên số liệu, đơn vị tiền tệ, định dạng số trong BMH.',
+    '- Ưu tiên: số tiền bảo hiểm chính, phí bảo hiểm, giá trị tài khoản, quyền lợi lớn nhất.',
+    '- Giá trị tài khoản: chỉ lấy từ bảng minh họa giá trị tài khoản hợp đồng / bảng giá trị hoàn lại.',
+    '- Không tự cộng tổng, không tự tính tăng trưởng, không suy diễn.',
+    '',
+    '=== CẦN TRÍCH XUẤT ===',
+    '',
+    '## THÔNG TIN NGƯỜI ĐƯỢC BẢO HIỂM',
+    '| Hạng mục | Thông tin |',
+    '|---|---|',
+    '| Họ và tên | |',
+    '| Tuổi | |',
+    '| Giới tính | |',
+    '| Nghề nghiệp | |',
+    '',
+    '## THÔNG TIN HỢP ĐỒNG',
+    '| Hạng mục | Thông tin |',
+    '|---|---|',
+    '| Sản phẩm chính | |',
+    '| Số tiền bảo hiểm | |',
+    '| Thời hạn hợp đồng | |',
+    '| Thời hạn đóng phí | |',
+    '| Phí bảo hiểm năm | |',
+    '| Tổng phí toàn kỳ | |',
+    '',
+    '## GIÁ TRỊ TÀI KHOẢN',
+    '| Mốc thời gian | Giá trị |',
+    '|---|---|',
+    '| Năm 10 | |',
+    '| Năm 15 | |',
+    '| Năm 20 | |',
+    '| Đáo hạn | |',
+    '| Kịch bản lãi suất | |',
+    '',
+    '## QUYỀN LỢI BẢO VỆ',
+    '| Quyền lợi | Giá trị |',
+    '|---|---|',
+    '| Tử vong/TTTBVV | |',
+    '| Tai nạn | |',
+    '| Bệnh hiểm nghèo | |',
+    '| Sức khỏe/Nội trú | |',
+    '| Quyền lợi nổi bật khác | |',
+    '',
+    '## THÔNG TIN ĐẦU TƯ',
+    '| Hạng mục | Thông tin |',
+    '|---|---|',
+    '| Quỹ đầu tư | |',
+    '| Phân bổ quỹ | |',
+    '| Mức độ rủi ro | |',
+    '',
+    '## THƯỞNG HỢP ĐỒNG',
+    '| Hạng mục | Thông tin |',
+    '|---|---|',
+    '| Thưởng duy trì | |',
+    '| Thưởng đồng hành | |',
+    '| Thưởng khác | |',
+    '',
+    '=== BẮT ĐẦU PHÂN TÍCH ===',
+    'Hãy đọc BMH đính kèm và điền đầy đủ vào các bảng trên.',
+    'Chỉ liệt kê dữ liệu — CHƯA tạo ảnh.',
+    'Sau khi tôi xác nhận dữ liệu đúng, tôi sẽ cung cấp Prompt tạo ảnh ở bước tiếp theo.',
+  ].join('\n');
+
+  var p2=[
+    'Dựa trên dữ liệu Bảng Minh Họa bạn vừa trích xuất và đã được xác nhận ở trên, hãy tạo một ảnh thiết kế truyền thông chuyên nghiệp.',
+    '',
+    '=== NHIỆM VỤ ===',
+    'Tạo MỘT ảnh ('+des+') thể hiện trực quan giải pháp tài chính từ Bảng Minh Họa — dành cho Sale / OM chia sẻ với khách hàng.',
+    '',
+    '=== YÊU CẦU THIẾT KẾ ===',
+    'Sử dụng ĐÚNG và ĐẦY ĐỦ dữ liệu đã trích xuất ở Bước 1. Không tự bịa thêm số liệu.',
+    'Tham khảo thông tin sản phẩm chính xác tại: https://generali.vn/san-pham để đảm bảo tên sản phẩm, quyền lợi và thông điệp truyền thông đúng chuẩn Generali.',
+    'Thiết kế theo luồng trực quan 3 phần:',
+    '- PHẦN 1 — CHÂN DUNG KHÁCH HÀNG: Hình minh họa nhân vật + thông tin cơ bản (tuổi, nghề, tình huống)',
+    '- PHẦN 2 — MỤC TIÊU TÀI CHÍNH: Các mục tiêu chính được thể hiện bằng icon + nhãn ngắn',
+    '- PHẦN 3 — QUYỀN LỢI VITA TƯƠNG ỨNG: Từng quyền lợi kết nối trực tiếp với mục tiêu tương ứng',
+    '',
+    'Nội dung trên ảnh:',
+    '- Tiêu đề chính: Tên sản phẩm + slogan ngắn (tối đa 10 chữ)',
+    '- Tên người được bảo hiểm hiển thị rõ ràng',
+    '- Các con số quan trọng (số tiền BH, phí năm, giá trị dự kiến): hiển thị nổi bật',
+    '- Icon đại diện cho từng quyền lợi',
+    '- Tối đa 3–4 chữ mỗi nhãn — ưu tiên hình ảnh hơn chữ',
+    '',
+    '=== '+LAYOUTS[layout].vi+' ===',
+    '',
+    '=== '+getBRAND()+' ===',
+    '- Phong cách hình ảnh: flat design 2.5D chuyên nghiệp',
+    '- Vàng đồng #D4A843 được dùng làm màu nhấn thứ ba',
+    '',
+    '=== THÔNG SỐ KỸ THUẬT ===',
+    '- Kích thước: '+des,
+    '- Ngôn ngữ trên ảnh: Tiếng Việt, ngắn gọn súc tích',
+    '- KHÔNG sao chép nguyên văn từ bảng — hãy thiết kế lại thành hình ảnh trực quan đẹp mắt',
+    '- Không watermark, không chữ thừa ngoài vùng thiết kế',
+    '',
+    'Tạo ảnh ngay dựa trên dữ liệu BMH đã xác nhận ở Bước 1.',
+  ].join('\n');
+
+  return {p1:p1, p2:p2};
+}
+
+// ── UI FUNCTIONS ──
+function toggleTVV(){
+  var body=document.getElementById('tvvBody');
+  var arrow=document.getElementById('tvvArrow');
+  var open=body.classList.toggle('open');
+  arrow.classList.toggle('open',open);
+  arrow.textContent=open?'▲':'▼';
+}
+
+function qt(id,el){var i=document.getElementById(id);if(i){i.value=el.textContent.trim();render();}}
+
+function tog(el,label){
+  el.classList.toggle('on');
+  var i=chips.indexOf(label);
+  if(i>-1)chips.splice(i,1); else chips.push(label);
+  render();
+}
+
+function setLay(c,el,gid){
+  layout=c;
+  document.querySelectorAll('#'+gid+' .lcard').forEach(function(x){x.classList.remove('on');});
+  el.classList.add('on');
+  render();
+}
+
+function onCountInput(id){
+  var el=document.getElementById(id); if(!el)return;
+  var val=parseInt(el.value)||2;
+  if(val<2)el.value=2; if(val>20)el.value=20;
+  imgCount=parseInt(el.value)||4;
+  render();
+}
+
+function onDes(selId, blkId){
+  var d=v(selId);
+  var isCar=d.indexOf('cuộn')>-1||d.indexOf('1:1')>-1;
+  var blk=document.getElementById(blkId);
+  if(blk)blk.style.display=isCar?'block':'none';
+  render();
+}
+
+function onEvt(){
+  var sel=v('f_evt');
+  var inp=document.getElementById('f_evt_custom');
+  if(inp) inp.style.display=sel==='custom'?'block':'none';
+  render();
+}
+
+function onProd(){
+  var prod=v('f_prod');
+  var blk=document.getElementById('blk_ben');
+  var cont=document.getElementById('ben_chips');
+  chips=[];
+  if(prod&&BEN[prod]){
+    blk.style.display='block';
+    cont.innerHTML=BEN[prod].map(function(b){
+      return '<span class="chip" onclick="tog(this,\''+b.replace(/'/g,"\\'")+'\')" >'+b+'</span>';
+    }).join('');
+  } else {
+    blk.style.display='none';
+    cont.innerHTML='';
+  }
+  render();
+}
+
+function setGoal(idx,el){
+  G=idx; chips=[]; imgCount=4;
+  ecHighlightChips=[]; ecBenefitChips=[]; ecBg=''; ecSize='poster dọc 9:16 (1080x1920px)'; mcTone='Thân thiện, gần gũi, ấm áp';
+  layout=idx===0?'grid':idx===1?'flow':idx===2?'flow':idx===3?'align':'grid';
+  document.querySelectorAll('.gtab').forEach(function(t){t.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('fieldsArea').innerHTML=GOALS[idx].fields();
+  // Show count block for Goal 1 (default carousel)
+  if(idx===1){setTimeout(function(){var b=document.getElementById('blk_cnt1');if(b)b.style.display='block';},0);}
+  // Show/hide gen vs bmh button
+  var genBtn=document.getElementById('genBtn');
+  var bmhBtn=document.getElementById('genBtnS1');
+  var genBar=document.getElementById('genBar');
+  if(idx===4||idx===6){
+    // BMH and MC Script: hide bottom gen bar (inline buttons)
+    genBar.style.display='none';
+  } else if(idx===5){
+    // Ecard: show gen bar with normal prompt modal
+    genBar.style.display='block';
+    genBtn.style.display='flex';
+    genBtn.textContent='🪪 Tạo Prompt Ecard →';
+    bmhBtn.classList.remove('show');
+    genBtn.classList.add('off');
+  } else {
+    genBar.style.display='block';
+    genBtn.style.display='flex';
+    genBtn.textContent='Tạo Prompt ảnh AI →';
+    bmhBtn.classList.remove('show');
+    genBtn.classList.add('off');
+  }
+  if(idx!==4&&idx!==6) genBtn.classList.add('off');
+  document.getElementById('progBar').style.width='8%';
+  document.getElementById('stepLabel').textContent='1/3';
+}
+
+var curPrompt='';
+function render(){
+  if(G===4||G===6){
+    document.getElementById('progBar').style.width='80%';
+    document.getElementById('stepLabel').textContent='2/3';
+    return;
+  }
+  if(G===5){renderEC();return;}
+  var p=GOALS[G].buildPrompt?GOALS[G].buildPrompt():'';
+  curPrompt=p;
+  var bar=document.getElementById('progBar');
+  var btn=document.getElementById('genBtn');
+  var lbl=document.getElementById('stepLabel');
+  if(!p){bar.style.width='15%';btn.classList.add('off');lbl.textContent='1/3';return;}
+  bar.style.width='78%';
+  btn.classList.remove('off');
+  lbl.textContent='2/3';
+}
+
+function openModal(){
+  if(!curPrompt)return;
+  document.getElementById('promptBox').textContent=curPrompt;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('copyBtn').textContent='📋  Copy Prompt';
+  document.getElementById('copyBtn').classList.remove('ok');
+  document.getElementById('photoHint').style.display=G===3?'block':'none';
+  var des1=v('f_des1'), des0=v('f_des0');
+  var isSeq=(G===0&&(des0.indexOf('cuộn')>-1||des0.indexOf('1:1')>-1))||
+            (G===1&&(des1.indexOf('cuộn')>-1||des1.indexOf('1:1')>-1))||
+            (G===2&&curPrompt.indexOf('Ảnh 1/')>-1)||
+            (G===3&&curPrompt.indexOf('Ảnh 1/')>-1);
+  document.getElementById('seqHint').style.display=isSeq?'block':'none';
+  var labels=[
+    ['Prompt tạo ảnh — Quyền lợi sản phẩm','Dán vào ChatGPT (GPT-4o có DALL-E) để tạo ảnh'],
+    ['Prompt tạo ảnh — Chia sẻ bí quyết','Dán vào ChatGPT · ảnh cuộn: gõ "Tiếp theo" cho ảnh kế'],
+    ['Prompt tạo ảnh — Câu chuyện cảm xúc','Dán vào ChatGPT (GPT-4o có DALL-E) để tạo ảnh'],
+    ['Prompt tạo ảnh — Giới thiệu bản thân','Tạo ảnh xong → upload ảnh chân dung vào ChatGPT'],
+    ['',''],
+    ['Prompt thiết kế Ecard — Sự kiện nội bộ','Dán vào ChatGPT (GPT-4o có DALL-E) hoặc Gemini Advanced'],
+  ];
+  var lbl=labels[G]||['Prompt','Dán vào ChatGPT để tạo'];
+  document.getElementById('sheetLabel').textContent=lbl[0];
+  document.getElementById('sheetSub').textContent=lbl[1];
+  document.getElementById('progBar').style.width='100%';
+  document.getElementById('stepLabel').textContent='3/3';
+}
+
+function copyBMHInline(step, btn){
+  var bmh=buildBMHPrompts();
+  var text=step===1?bmh.p1:bmh.p2;
+  var origText=btn.innerHTML;
+  function ok(){
+    btn.innerHTML='✓  Đã copy!';
+    btn.style.background=step===1?'#1E7E4A':'#1E7E4A';
+    setTimeout(function(){btn.innerHTML=origText;btn.style.background=step===1?'#1E40AF':'var(--red)';},2500);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok).catch(function(){fb();ok();});
+  } else {fb();ok();}
+  function fb(){
+    var t=document.createElement('textarea');t.value=text;
+    t.style.cssText='position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(t);t.focus();t.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(t);
+  }
+}
+
+function openBMH(){}
+
+function closeModal(){document.getElementById('overlay').classList.remove('open');}
+function closeOut(e){if(e.target===document.getElementById('overlay'))closeModal();}
+function closeBMH(){document.getElementById('overlayBMH').classList.remove('open');}
+function closeBMHOut(e){if(e.target===document.getElementById('overlayBMH'))closeBMH();}
+
+function doCopy(text, btnId, label){
+  function ok(){
+    var b=document.getElementById(btnId);
+    if(b){b.textContent='✓  Đã copy!';b.classList.add('ok');
+    setTimeout(function(){b.textContent=label;b.classList.remove('ok');},2200);}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok).catch(function(){fb();ok();});
+  } else {fb();ok();}
+  function fb(){
+    var t=document.createElement('textarea');t.value=text;
+    t.style.cssText='position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(t);t.focus();t.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(t);
+  }
+}
+
+function copyPrompt(){doCopy(curPrompt,'copyBtn','📋  Copy Prompt');}
+
+function copyBMH(step){
+  var bmh=buildBMHPrompts();
+  if(step===1) doCopy(bmh.p1,'bmhCopy1','📋 Copy Prompt Bước 1');
+  else doCopy(bmh.p2,'bmhCopy2','📋 Copy Prompt Bước 2');
+}
+
+// ── ECARD STATE ──
+var ecBg='', ecSize='poster dọc 9:16 (1080x1920px)', ecHighlightChips=[], ecBenefitChips=[];
+
+// Chips data by type
+var EC_HIGHLIGHTS={
+  'Hội thảo sản phẩm':['Hiểu đúng sản phẩm','Giải pháp tối ưu','Tư vấn trực tiếp','Giải đáp thắc mắc','Khám phá quyền lợi'],
+  'Sự kiện nội bộ':['Kết nối cộng đồng','Chia sẻ kinh nghiệm','Cơ hội phát triển','Tinh thần đội ngũ','Vinh danh thành tích'],
+  'Chương trình đào tạo':['Kiến thức chuyên sâu','Kỹ năng thực chiến','Phát triển bản thân','Cập nhật xu hướng','Tư duy đột phá'],
+  'Ra mắt sản phẩm mới':['Sản phẩm mới nhất','Giải pháp toàn diện','Cơ hội dẫn đầu','Trải nghiệm đầu tiên','Ưu đãi độc quyền'],
+  default:['Kiến thức chuyên sâu','Kỹ năng thực chiến','Kết nối cộng đồng','Cơ hội phát triển','Giải pháp tối ưu','Cập nhật xu hướng','Tư duy đột phá','Chia sẻ kinh nghiệm']
+};
+var EC_BENEFITS={
+  'Hội thảo sản phẩm':['Hiểu đúng – chọn đúng','Bảo vệ tương lai vững chắc','Tư vấn miễn phí tại chỗ'],
+  'Sự kiện nội bộ':['Cùng nhau phát triển','Xây dựng đội ngũ mạnh','Lan toả văn hoá tổ chức'],
+  'Chương trình đào tạo':['Nâng tầm chuyên môn','Áp dụng ngay vào thực tế','Bứt phá kết quả kinh doanh'],
+  'Ra mắt sản phẩm mới':['Tiên phong dẫn đầu thị trường','Trang bị vũ khí mới','Gia tăng lợi thế cạnh tranh'],
+  default:['Học hỏi – Kết nối – Phát triển','Áp dụng ngay vào thực tế','Cơ hội không thể bỏ lỡ']
+};
+
+function onECType(){
+  var sel=v('ec_type');
+  var inp=document.getElementById('ec_type_custom');
+  if(inp) inp.style.display=sel==='custom'?'block':'none';
+  // Refresh chips
+  ecHighlightChips=[];ecBenefitChips=[];
+  var hList=EC_HIGHLIGHTS[sel]||EC_HIGHLIGHTS['default'];
+  var bList=EC_BENEFITS[sel]||EC_BENEFITS['default'];
+  var hc=document.getElementById('ec_highlight_chips');
+  var bc=document.getElementById('ec_benefit_chips');
+  if(hc) hc.innerHTML=hList.map(function(x){return '<span class="chip" onclick="togEC(this,\''+x+'\',\'h\')" >'+x+'</span>';}).join('');
+  if(bc) bc.innerHTML=bList.map(function(x){return '<span class="chip" onclick="togEC(this,\''+x+'\',\'b\')" >'+x+'</span>';}).join('');
+  renderEC();
+}
+
+function togEC(el,label,type){
+  el.classList.toggle('on');
+  var arr=type==='h'?ecHighlightChips:ecBenefitChips;
+  var max=type==='h'?4:3;
+  var i=arr.indexOf(label);
+  if(i>-1){arr.splice(i,1);}
+  else if(arr.length<max){arr.push(label);}
+  else{el.classList.remove('on');}
+  renderEC();
+}
+
+function setECBg(val,el){
+  ecBg=ecBg===val?'':(val);
+  document.querySelectorAll('#ecbg_family,#ecbg_biz,#ecbg_minimal').forEach(function(x){x.classList.remove('on');});
+  if(ecBg) el.classList.add('on');
+  renderEC();
+}
+
+function setECSize(val,el,id1,id2,id3){
+  ecSize=val;
+  [id1,id2,id3].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.remove('on');});
+  el.classList.add('on');
+  renderEC();
+}
+
+function onECFormat(){renderEC();}
+
+function onECPlatform(){
+  var sel=v('ec_platform');
+  var inp=document.getElementById('ec_address');
+  if(inp) inp.style.display=sel==='offline_addr'?'block':'none';
+  renderEC();
+}
+
+function renderEC(){
+  var p=buildECardPrompt();
+  curPrompt=p;
+  var bar=document.getElementById('progBar');
+  var btn=document.getElementById('genBtn');
+  var lbl=document.getElementById('stepLabel');
+  if(!p){bar.style.width='15%';btn.classList.add('off');lbl.textContent='1/3';return;}
+  bar.style.width='78%';btn.classList.remove('off');lbl.textContent='2/3';
+}
+
+function buildECardPrompt(){
+  var name=v('ec_name'); if(!name) return '';
+  var typeSel=v('ec_type'), typeCustom=v('ec_type_custom');
+  var type=typeSel==='custom'?typeCustom:typeSel; if(!type) return '';
+  var tagline=v('ec_tagline')||'';
+  var datetime=v('ec_datetime')||'';
+  var format=v('ec_format')||'Online';
+  var platformSel=v('ec_platform');
+  var platform=platformSel==='offline_addr'?v('ec_address'):platformSel;
+  var highlights=ecHighlightChips.join(', ')+(v('ec_highlight_custom')?', '+v('ec_highlight_custom'):'');
+  var benefits=ecBenefitChips.join(', ')+(v('ec_benefit_custom')?', '+v('ec_benefit_custom'):'');
+  var bgCustom=v('ec_bg_custom');
+  var bgFinal=bgCustom?bgCustom:(ecBg||'Gia đình ấm áp, người Việt Nam');
+  var invite=v('ec_invite')||'';
+  var tvvName=vt('tvv_name'),tvvPhone=vt('tvv_phone'),tvvEmail=vt('tvv_email');
+
+  var L=[];
+  L.push('Bạn là chuyên gia thiết kế Ecard sự kiện chuyên nghiệp cho Generali Việt Nam.\n');
+  L.push('Hãy tạo một Ecard mời tham dự sự kiện ('+ecSize+') theo đúng bộ nhận diện thương hiệu Generali — màu đỏ chủ đạo #C5281C.\n');
+  L.push('=== THÔNG TIN SỰ KIỆN ===');
+  L.push('Tên chương trình: '+name);
+  L.push('Loại chương trình: '+type);
+  if(tagline) L.push('Tagline / Slogan: '+tagline);
+  if(datetime) L.push('Thời gian: '+datetime);
+  L.push('Hình thức: '+format+(platform?' — '+platform:''));
+  if(highlights) L.push('\n=== ĐIỂM NHẤN CHƯƠNG TRÌNH ===\n(Hiển thị dạng icon + nhãn ngắn, tối đa 4 điểm)\n'+highlights);
+  if(benefits) L.push('\n=== THÔNG ĐIỆP LỢI ÍCH ===\n(Hiển thị dưới cùng Ecard, tối đa 3 dòng)\n'+benefits);
+  if(invite) L.push('\n=== NỘI DUNG THAM KHẢO ===\n'+invite);
+  L.push('\n=== YÊU CẦU THIẾT KẾ ===');
+  L.push('Bố cục từ trên xuống:');
+  L.push('1. HEADER: Logo Generali góc trên trái + Loại chương trình (nhãn nhỏ)');
+  L.push('2. TIÊU ĐỀ CHÍNH: Tên "'+name+'" — font lớn, đậm, nổi bật');
+  if(tagline) L.push('3. TAGLINE: "'+tagline+'" — font italic, thanh lịch');
+  L.push('4. THÔNG TIN SỰ KIỆN: Thời gian + hình thức/nền tảng — hiển thị dạng icon + text trong hộp bo góc');
+  if(highlights) L.push('5. ĐIỂM NHẤN: '+highlights+' — dạng icon + nhãn ngắn, chia đều 2 bên');
+  if(benefits) L.push('6. THÔNG ĐIỆP: '+benefits+' — 3 dòng dưới cùng với icon tương ứng');
+  L.push('7. FOOTER: Tagline thương hiệu "Generali – Bạn đồng hành trọn đời"');
+  if(tvvName||tvvPhone){
+    L.push('\n=== THÔNG TIN TƯ VẤN VIÊN (góc dưới phải) ===');
+    if(tvvName) L.push('Tên: '+tvvName);
+    if(tvvPhone) L.push('SĐT/Zalo: '+tvvPhone);
+    if(tvvEmail) L.push('Email: '+tvvEmail);
+  }
+  L.push('\n=== ẢNH NỀN ===');
+  L.push('Phong cách: '+bgFinal);
+  L.push('Ảnh nền mờ (overlay đỏ 60–70%) để chữ nổi lên rõ ràng. Không làm ảnh nền lấn át nội dung.');
+  L.push('\n=== BỘ NHẬN DIỆN GENERALI (BẮT BUỘC) ===');
+  L.push('- Màu chủ đạo: Đỏ Generali #C5281C — tối thiểu 30% diện tích');
+  L.push('- Màu bổ trợ: Trắng #FFFFFF, Xám nhạt #F5F5F5. Tối đa 3 màu — tỉ lệ 30% đỏ / 50% trắng / 20% xám');
+  L.push('- LOGO GENERALI: Hình sư tử có cánh đứng nhìn sang trái, phong cách cổ điển châu Âu, màu đỏ #C5281C + chữ "GENERALI" viết hoa font serif bên dưới, màu đỏ #C5281C. Đặt trên nền sáng/trắng góc trên trái — 1 lần duy nhất, không chiếm quá 15% chiều rộng ảnh, không biến thể màu khác.');
+  L.push('- Tinh thần: Đáng tin cậy · Ấm áp · Chuyên nghiệp · Tagline: "Generali – Bạn đồng hành trọn đời"');
+  L.push('\n=== THÔNG SỐ KỸ THUẬT ===');
+  L.push('- Kích thước: '+ecSize);
+  L.push('- Ngôn ngữ trên ảnh: Tiếng Việt');
+  L.push('- Không watermark, không chữ thừa ngoài vùng thiết kế');
+  L.push('\nTạo Ecard ngay.');
+  return L.join('\n');
+}
+
+// ── MC SCRIPT STATE ──
+var mcTone='Thân thiện, gần gũi, ấm áp';
+
+var MC_PARTS={
+  'Hội thảo sản phẩm':['Khai mạc & Chào mừng','Giới thiệu diễn giả / chuyên gia','Giới thiệu sản phẩm','Q&A trực tiếp','Tổng kết & Bế mạc'],
+  'Kick-off / Lễ ra quân':['Khai mạc & Tuyên bố sứ mệnh','Nhìn lại hành trình','Mục tiêu & Cam kết mới','Truyền lửa đội ngũ','Bế mạc & Cùng tiến lên'],
+  'Gala / Lễ vinh danh':['Khai mạc & Chào đón','Điểm lại thành tích năm','Lễ trao giải & Vinh danh','Phát biểu cảm tưởng','Tiệc & Networking'],
+  'Chương trình đào tạo':['Khai mạc & Icebreaker','Giới thiệu trainer & mục tiêu','Bài học chính','Thực hành & Thảo luận nhóm','Tổng kết & Cam kết hành động'],
+  'Họp GAD / Họp nội bộ':['Khai mạc & Điểm danh','Báo cáo kết quả','Thảo luận & Đề xuất','Định hướng hành động','Kết thúc & Phân công'],
+  default:['Khai mạc & Chào mừng','Nội dung chính','Thảo luận / Q&A','Tổng kết & Bế mạc']
+};
+
+function onMCType(){
+  var sel=v('mc_type');
+  var inp=document.getElementById('mc_type_custom');
+  if(inp) inp.style.display=sel==='custom'?'block':'none';
+  chips=[];
+  var list=MC_PARTS[sel]||MC_PARTS['default'];
+  var pc=document.getElementById('mc_parts_chips');
+  if(pc) pc.innerHTML=list.map(function(x){
+    return '<span class="chip" onclick="tog(this,\''+x.replace(/'/g,"\\'")+'\')" >'+x+'</span>';
+  }).join('');
+  renderMC();
+}
+
+function setMCTone(val,el){
+  mcTone=val;
+  document.querySelectorAll('#mctone_warm,#mctone_formal,#mctone_inspire,#mctone_fun').forEach(function(x){x.classList.remove('on');});
+  el.classList.add('on');
+  renderMC();
+}
+
+function renderMC(){
+  var name=v('mc_name'), type=v('mc_type')==='custom'?v('mc_type_custom'):v('mc_type');
+  var bar=document.getElementById('progBar');
+  var lbl=document.getElementById('stepLabel');
+  var has=name&&type;
+  bar.style.width=has?'78%':'15%';
+  lbl.textContent=has?'2/3':'1/3';
+}
+
+function buildMCPrompts(){
+  var name=v('mc_name')||'[Tên chương trình]';
+  var typeSel=v('mc_type'), typeCustom=v('mc_type_custom');
+  var type=typeSel==='custom'?typeCustom:(typeSel||'Sự kiện nội bộ');
+  var duration=v('mc_duration')||'khoảng 2 giờ';
+  var mode=v('mc_mode')||'Offline';
+  var parts=chips.join(' → ')+(v('mc_parts_custom')?' → '+v('mc_parts_custom'):'');
+  var speakers=v('mc_speakers')||'';
+  var note=v('mc_note')||'';
+  var audienceChips=['Đại lý / Agent','Nhân sự Sale / Agent','Ban lãnh đạo / Quản lý cấp cao','Hỗn hợp nhiều nhóm đối tượng'].filter(function(x){return chips.indexOf(x)>-1;});
+  var audienceCustom=v('mc_audience_custom');
+  var audience=(audienceChips.join(', ')+(audienceCustom?', '+audienceCustom:''))||'Hỗn hợp';
+  var tone=mcTone||'Thân thiện, gần gũi, ấm áp';
+
+  var p1=[
+    'Bạn là chuyên gia viết kịch bản MC cho sự kiện nội bộ doanh nghiệp tại Việt Nam.',
+    '',
+    'Nhiệm vụ: Tạo KHUNG KỊCH BẢN hoàn chỉnh cho chương trình sau.',
+    '',
+    '=== THÔNG TIN CHƯƠNG TRÌNH ===',
+    'Tên: '+name,
+    'Loại: '+type,
+    'Thời lượng: '+duration,
+    'Hình thức: '+mode,
+    'Đối tượng: '+audience,
+    parts?'Các phần chính: '+parts:'',
+    speakers?'Khách mời:\n'+speakers:'',
+    note?'Ghi chú đặc biệt: '+note:'',
+    '',
+    '=== YÊU CẦU KHUNG KỊCH BẢN ===',
+    'Trình bày theo bảng hoặc danh sách có cấu trúc:',
+    '| STT | Phần chương trình | Thời lượng | Người thực hiện | Nội dung tóm tắt | Lời chuyển cảnh mẫu |',
+    '',
+    'Yêu cầu:',
+    '- Phân bổ thời gian hợp lý cho từng phần (tổng = '+duration+')',
+    '- Mỗi phần có 1–2 câu lời dẫn chuyển cảnh ngắn gọn',
+    '- Ghi chú thời điểm cần nhắc khán giả (tắt điện thoại, chụp ảnh, Q&A...)',
+    '- Đề xuất buffer time / dự phòng nếu cần',
+    '',
+    'Chỉ tạo KHUNG — chưa viết lời dẫn đầy đủ.',
+    'Sau khi tôi xác nhận khung, tôi sẽ cung cấp Prompt viết lời dẫn chi tiết ở Bước 2.',
+  ].filter(Boolean).join('\n');
+
+  var p2=[
+    'Dựa trên khung kịch bản vừa tạo, hãy viết LỜI DẪN CHI TIẾT cho MC.',
+    '',
+    '=== PHONG CÁCH MC ===',
+    'Tông giọng: '+tone,
+    'Ngôn ngữ: Tiếng Việt, tự nhiên, phù hợp văn hoá doanh nghiệp',
+    '',
+    '=== YÊU CẦU VIẾT LỜI DẪN ===',
+    'Viết đầy đủ lời MC cho từng phần theo khung đã xác nhận:',
+    '- Lời khai mạc: Chào mừng ấn tượng, giới thiệu chương trình & mục tiêu',
+    '- Lời chuyển cảnh giữa các phần: Tự nhiên, kết nối mạch lạc',
+    '- Lời giới thiệu diễn giả: Nếu có — ngắn gọn, trân trọng',
+    '- Lời dẫn Q&A: Mời khán giả đặt câu hỏi tự nhiên',
+    '- Lời bế mạc: Cảm ơn, tổng kết ý nghĩa, lời chúc',
+    '',
+    'Tiêu chí lời dẫn tốt:',
+    '✓ Không sáo rỗng, không đọc như đọc văn bản',
+    '✓ Có cá tính theo tông '+tone,
+    '✓ Phù hợp với '+audience,
+    '✓ Mỗi phần có thể đứng độc lập nhưng kết nối liền mạch',
+    note?'✓ Lưu ý đặc biệt: '+note:'',
+    '',
+    'Viết lời dẫn đầy đủ ngay, theo đúng thứ tự khung kịch bản ở Bước 1.',
+  ].filter(Boolean).join('\n');
+
+  return {p1:p1, p2:p2};
+}
+
+function copyMCScript(step){
+  var mc=buildMCPrompts();
+  var text=step===1?mc.p1:mc.p2;
+  var btnId='mcCopyBtn'+step;
+  var label=step===1?'📋 Copy Prompt Bước 1 – Khung kịch bản':'📋 Copy Prompt Bước 2 – Lời dẫn chi tiết';
+  var btn=document.getElementById(btnId);
+  if(!btn)return;
+  var origHTML=btn.innerHTML;
+  function ok(){
+    btn.innerHTML='✓  Đã copy!';
+    btn.style.background='#1E7E4A';
+    setTimeout(function(){btn.innerHTML=origHTML;btn.style.background=step===1?'#1E40AF':'var(--red)';},2500);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok).catch(function(){fb();ok();});
+  } else {fb();ok();}
+  function fb(){
+    var t=document.createElement('textarea');t.value=text;
+    t.style.cssText='position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(t);t.focus();t.select();
+    try{document.execCommand('copy');}catch(e){}
+    document.body.removeChild(t);
+  }
+}
+
+// ── INIT
+setGoal(0,document.getElementById('gt0'));
+</script>
+</body>
+</html>
